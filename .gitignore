@@ -1,3 +1,5 @@
 # Shits in macOS
 .DS_Store
 
+# RUST build artifacts
+/target

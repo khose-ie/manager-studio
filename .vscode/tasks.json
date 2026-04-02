@@ -1,0 +1,18 @@
+{
+  // See https://go.microsoft.com/fwlink/?LinkId=733558
+  // for the documentation about the tasks.json format
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "shell",
+      "label": "Tauri: npm dev",
+      "command": "npm run dev",
+      "args": [],
+      "options": {
+        "cwd": "${workspaceFolder}/views/views-tauri"
+      },
+      "group": "build",
+      "detail": "manager-studio@0.1.0 dev & vite dev"
+    }
+  ]
+}

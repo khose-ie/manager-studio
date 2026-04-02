@@ -1,0 +1,7 @@
+[workspace]
+resolver = "3"
+members = ["core/common", "core/database", "views/views-tauri/src-tauri"]
+
+[patch.crates-io]
+manager_studio_common = { path = "core/common" }
+manager_studio_database = { path = "core/database" }
