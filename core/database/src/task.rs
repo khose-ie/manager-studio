@@ -1,5 +1,3 @@
-use std::str::FromStr;
-
 use manager_studio_common::{TaskPriority, TaskStatus};
 
 use anyhow::Result;
@@ -15,7 +13,7 @@ pub struct TaskSample
     pub summary: String,
     pub description: Option<String>,
     pub status: TaskStatus,
-    pub priority: TaskPriority,
+    pub priority: Option<TaskPriority>,
     pub assign_member_id: Option<i64>,
     pub created_at: i64,
     pub updated_at: i64,
@@ -26,8 +24,8 @@ impl TaskSample
     pub fn create(database: &Database, summary: &str) -> Result<i64>
     {
         database.connection.execute(
-            "INSERT INTO task (summary, status, priority, created_at, updated_at) VALUES (?1, ?2, ?3, strftime('%s','now'), strftime('%s','now'))",
-            params![summary, TaskStatus::initial_value(), TaskPriority::initial_value()],
+            "INSERT INTO task (summary, status, created_at, updated_at) VALUES (?1, ?2, strftime('%s','now'), strftime('%s','now'))",
+            params![summary, TaskStatus::default().as_value()],
         )?;
         Ok(database.connection.last_insert_rowid())
     }
@@ -45,15 +43,15 @@ impl TaskSample
 
         if let Some(row) = rows.next()?
         {
-            let status: String = row.get(3)?;
-            let priority: String = row.get(4)?;
+            let status: u32 = row.get(3)?;
+            let priority: Option<u32> = row.get(4)?;
 
             Ok(Some(Self {
                 id: row.get(0)?,
                 summary: row.get(1)?,
                 description: row.get(2)?,
-                status: TaskStatus::from_str(status.as_str())?,
-                priority: TaskPriority::from_str(priority.as_str())?,
+                status: TaskStatus::from(status),
+                priority: priority.map(TaskPriority::from),
                 assign_member_id: row.get(5)?,
                 created_at: row.get(6)?,
                 updated_at: row.get(7)?,
@@ -85,13 +83,13 @@ impl TaskSample
 
         if let Some(status) = update.status
         {
-            params.push(SqlDataKind::Text(status.as_str()));
+            params.push(SqlDataKind::I64(status.as_value() as i64));
             query.push_str(&format!(" status = ?{},", params.len()));
         }
 
         if let Some(priority) = update.priority
         {
-            params.push(SqlDataKind::Text(priority.as_str()));
+            params.push(SqlDataKind::NoneableI64(priority.map(|x| x.as_value() as i64)));
             query.push_str(&format!(" priority = ?{},", params.len()));
         }
 
@@ -117,15 +115,15 @@ impl TaskSample
 
         while let Some(row) = rows.next()?
         {
-            let status: String = row.get(3)?;
-            let priority: String = row.get(4)?;
+            let status: u32 = row.get(3)?;
+            let priority: Option<u32> = row.get(4)?;
 
             tasks.push(Self {
                 id: row.get(0)?,
                 summary: row.get(1)?,
                 description: row.get(2)?,
-                status: TaskStatus::from_str(status.as_str())?,
-                priority: TaskPriority::from_str(priority.as_str())?,
+                status: TaskStatus::from(status),
+                priority: priority.map(TaskPriority::from),
                 assign_member_id: row.get(5)?,
                 created_at: row.get(6)?,
                 updated_at: row.get(7)?,
@@ -141,7 +139,7 @@ pub struct TaskSampleUpdateBuilder<'a>
     pub summary: Option<&'a str>,
     pub description: Option<Option<&'a str>>,
     pub status: Option<TaskStatus>,
-    pub priority: Option<TaskPriority>,
+    pub priority: Option<Option<TaskPriority>>,
     pub assign_member_id: Option<Option<i64>>,
 }
 
@@ -170,7 +168,7 @@ impl<'a> TaskSampleUpdateBuilder<'a>
         self
     }
 
-    pub fn set_priority(mut self, priority: TaskPriority) -> Self
+    pub fn set_priority(mut self, priority: Option<TaskPriority>) -> Self
     {
         self.priority = Some(priority);
         self

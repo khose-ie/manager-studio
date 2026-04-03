@@ -1,5 +1,4 @@
-use std::str::FromStr;
-
+#[derive(Clone, Copy)]
 pub enum TaskStatus
 {
     New,
@@ -13,23 +12,32 @@ pub enum TaskStatus
 
 impl TaskStatus
 {
+    pub fn as_int(&self) -> i64
+    {
+        match self
+        {
+            TaskStatus::New => 0,
+            TaskStatus::InProgress => 1,
+            TaskStatus::Delay => 2,
+            TaskStatus::Postponed => 3,
+            TaskStatus::Blocked => 4,
+            TaskStatus::Canceled => 5,
+            TaskStatus::Done => 6,
+        }
+    }
+
     pub fn as_str(&self) -> &'static str
     {
         match self
         {
-            TaskStatus::New => "new",
-            TaskStatus::InProgress => "in_progress",
-            TaskStatus::Delay => "delay",
-            TaskStatus::Postponed => "postponed",
-            TaskStatus::Blocked => "blocked",
-            TaskStatus::Canceled => "canceled",
-            TaskStatus::Done => "done",
+            TaskStatus::New => "New",
+            TaskStatus::InProgress => "In Progress",
+            TaskStatus::Delay => "Delay",
+            TaskStatus::Postponed => "Postponed",
+            TaskStatus::Blocked => "Blocked",
+            TaskStatus::Canceled => "Canceled",
+            TaskStatus::Done => "Done",
         }
-    }
-
-    pub fn initial_value() -> String
-    {
-        TaskStatus::default().to_string()
     }
 }
 
@@ -40,31 +48,20 @@ impl Default for TaskStatus
         TaskStatus::New
     }
 }
-
-impl FromStr for TaskStatus
+impl From<i64> for TaskStatus
 {
-    type Err = anyhow::Error;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err>
+    fn from(value: i64) -> Self
     {
-        match s
+        match value
         {
-            "new" => Ok(TaskStatus::New),
-            "in_progress" => Ok(TaskStatus::InProgress),
-            "delay" => Ok(TaskStatus::Delay),
-            "postponed" => Ok(TaskStatus::Postponed),
-            "blocked" => Ok(TaskStatus::Blocked),
-            "canceled" => Ok(TaskStatus::Canceled),
-            "done" => Ok(TaskStatus::Done),
-            _ => Err(anyhow::anyhow!("Invalid task status: {}", s)), // Return an error if the string does not match any variant
+            0 => TaskStatus::New,
+            1 => TaskStatus::InProgress,
+            2 => TaskStatus::Delay,
+            3 => TaskStatus::Postponed,
+            4 => TaskStatus::Blocked,
+            5 => TaskStatus::Canceled,
+            6 => TaskStatus::Done,
+            _ => TaskStatus::default(),
         }
-    }
-}
-
-impl ToString for TaskStatus
-{
-    fn to_string(&self) -> String
-    {
-        self.as_str().to_string()
     }
 }

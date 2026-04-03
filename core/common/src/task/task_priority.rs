@@ -1,5 +1,4 @@
-use std::str::FromStr;
-
+#[derive(Clone, Copy)]
 pub enum TaskPriority
 {
     Backlog,
@@ -11,21 +10,28 @@ pub enum TaskPriority
 
 impl TaskPriority
 {
+    pub fn as_int(&self) -> i64
+    {
+        match self
+        {
+            TaskPriority::Backlog => 0,
+            TaskPriority::Low => 1,
+            TaskPriority::Medium => 2,
+            TaskPriority::High => 3,
+            TaskPriority::Critical => 4,
+        }
+    }
+
     pub fn as_str(&self) -> &'static str
     {
         match self
         {
-            TaskPriority::Backlog => "backlog",
-            TaskPriority::Low => "low",
-            TaskPriority::Medium => "medium",
-            TaskPriority::High => "high",
-            TaskPriority::Critical => "critical",
+            TaskPriority::Backlog => "Backlog",
+            TaskPriority::Low => "Low",
+            TaskPriority::Medium => "Medium",
+            TaskPriority::High => "High",
+            TaskPriority::Critical => "Critical",
         }
-    }
-
-    pub fn initial_value() -> String
-    {
-        TaskPriority::default().to_string()
     }
 }
 
@@ -37,28 +43,18 @@ impl Default for TaskPriority
     }
 }
 
-impl FromStr for TaskPriority
+impl From<i64> for TaskPriority
 {
-    type Err = anyhow::Error;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err>
+    fn from(value: i64) -> Self
     {
-        match s
+        match value
         {
-            "backlog" => Ok(TaskPriority::Backlog),
-            "low" => Ok(TaskPriority::Low),
-            "medium" => Ok(TaskPriority::Medium),
-            "high" => Ok(TaskPriority::High),
-            "critical" => Ok(TaskPriority::Critical),
-            _ => Err(anyhow::anyhow!("Invalid task priority: {}", s)), // Return an error if the string does not match any variant
+            0 => TaskPriority::Backlog,
+            1 => TaskPriority::Low,
+            2 => TaskPriority::Medium,
+            3 => TaskPriority::High,
+            4 => TaskPriority::Critical,
+            _ => TaskPriority::default(),
         }
-    }
-}
-
-impl ToString for TaskPriority
-{
-    fn to_string(&self) -> String
-    {
-        self.as_str().to_string()
     }
 }
