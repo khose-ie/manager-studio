@@ -1,4 +1,4 @@
-use manager_studio_database::{TaskSample, TaskQueryBuilder, TaskData};
+use manager_studio_database::task::{TaskData, TaskQueryBuilder, TaskSample};
 use serde::Serialize;
 
 #[derive(Serialize)]

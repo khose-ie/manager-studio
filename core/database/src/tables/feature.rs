@@ -1,27 +1,30 @@
-use anyhow::Result;
-use manager_studio_common::{TaskPriority, TaskStatus};
-use rusqlite::Row;
+use manager_studio_common::data::{FeaturePriority, FeatureStatus};
 use rusqlite::types::Value;
 
 use crate::common::{SqlComparation, SqlRelation};
-use crate::samples::template::SampleTemplate;
-use crate::samples::{SampleCreateBuilder, SampleData, SampleQueryBuilder, SampleTable, SampleUpdateBuilder};
+use crate::samples::{
+    SampleCreateBuilder, SampleData, SampleQueryBuilder, SampleTable, SampleTemplate, SampleUpdateBuilder,
+};
 
-pub struct TaskData
+pub type FeatureSample<'a> = SampleTemplate<FeatureTable<'a>>;
+
+pub struct FeatureData
 {
     pub id: i64,
-    pub summary: String,
+    pub name: String,
     pub description: Option<String>,
-    pub status: TaskStatus,
-    pub priority: Option<TaskPriority>,
+    pub status: FeatureStatus,
+    pub priority: Option<FeaturePriority>,
     pub assign_member_id: Option<i64>,
+    pub story_id: Option<i64>,
+    pub release_id: Option<i64>,
     pub created_at: i64,
     pub updated_at: i64,
 }
 
-impl SampleData for TaskData
+impl SampleData for FeatureData
 {
-    fn from_row(row: &Row) -> Result<Self>
+    fn from_row(row: &rusqlite::Row) -> anyhow::Result<Self>
     where
         Self: Sized,
     {
@@ -30,23 +33,25 @@ impl SampleData for TaskData
 
         Ok(Self {
             id: row.get(0)?,
-            summary: row.get(1)?,
+            name: row.get(1)?,
             description: row.get(2)?,
-            status: TaskStatus::from(status),
-            priority: priority.map(TaskPriority::from),
+            status: FeatureStatus::from(status),
+            priority: priority.map(FeaturePriority::from),
             assign_member_id: row.get(5)?,
-            created_at: row.get(6)?,
-            updated_at: row.get(7)?,
+            story_id: row.get(6)?,
+            release_id: row.get(7)?,
+            created_at: row.get(8)?,
+            updated_at: row.get(9)?,
         })
     }
 }
 
-pub struct TaskCreateBuilder
+pub struct FeatureCreateBuilder
 {
     pub summary: String,
 }
 
-impl TaskCreateBuilder
+impl FeatureCreateBuilder
 {
     pub fn new(summary: &str) -> Self
     {
@@ -54,29 +59,31 @@ impl TaskCreateBuilder
     }
 }
 
-impl SampleCreateBuilder for TaskCreateBuilder
+impl SampleCreateBuilder for FeatureCreateBuilder
 {
     fn crate_sql(&self) -> (&'static str, &'static str, Vec<Value>)
     {
         (
             "summary, status, created_at, updated_at",
             "?1, ?2, strftime('%s','now'), strftime('%s','now')",
-            vec![Value::Text(self.summary.clone()), Value::Integer(TaskStatus::default().as_int())],
+            vec![Value::Text(self.summary.clone()), Value::Integer(FeatureStatus::default().as_int())],
         )
     }
 }
 
 #[derive(Default)]
-pub struct TaskUpdateBuilder<'a>
+pub struct FeatureUpdateBuilder<'a>
 {
     pub summary: Option<&'a str>,
     pub description: Option<Option<&'a str>>,
-    pub status: Option<TaskStatus>,
-    pub priority: Option<Option<TaskPriority>>,
+    pub status: Option<FeatureStatus>,
+    pub priority: Option<Option<FeaturePriority>>,
     pub assign_member_id: Option<Option<i64>>,
+    pub story_id: Option<Option<i64>>,
+    pub release_id: Option<Option<i64>>,
 }
 
-impl<'a> TaskUpdateBuilder<'a>
+impl<'a> FeatureUpdateBuilder<'a>
 {
     pub fn new() -> Self
     {
@@ -95,13 +102,13 @@ impl<'a> TaskUpdateBuilder<'a>
         self
     }
 
-    pub fn set_status(mut self, status: TaskStatus) -> Self
+    pub fn set_status(mut self, status: FeatureStatus) -> Self
     {
         self.status = Some(status);
         self
     }
 
-    pub fn set_priority(mut self, priority: Option<TaskPriority>) -> Self
+    pub fn set_priority(mut self, priority: Option<FeaturePriority>) -> Self
     {
         self.priority = Some(priority);
         self
@@ -112,9 +119,21 @@ impl<'a> TaskUpdateBuilder<'a>
         self.assign_member_id = Some(member_id);
         self
     }
+
+    pub fn set_story_id(mut self, story_id: Option<i64>) -> Self
+    {
+        self.story_id = Some(story_id);
+        self
+    }
+
+    pub fn set_release_id(mut self, release_id: Option<i64>) -> Self
+    {
+        self.release_id = Some(release_id);
+        self
+    }
 }
 
-impl SampleUpdateBuilder for TaskUpdateBuilder<'_>
+impl SampleUpdateBuilder for FeatureUpdateBuilder<'_>
 {
     fn update_sql(&self) -> (String, Vec<Value>)
     {
@@ -125,36 +144,50 @@ impl SampleUpdateBuilder for TaskUpdateBuilder<'_>
 
         if let Some(summary) = self.summary
         {
-            sql.push_str(&format!("summary = ?{}, ", params.len() + 1));
+            sql.push_str(&format!("summary = ?{} ", params.len() + 1));
             params.push(Value::Text(summary.to_string()));
             updated = true;
         }
 
         if let Some(description) = self.description
         {
-            sql.push_str(&format!("description = ?{}, ", params.len() + 1));
-            params.push(description.map_or(Value::Null, |d| Value::Text(d.to_string())));
+            sql.push_str(&format!("description = ?{} ", params.len() + 1));
+            params.push(Value::Text(description.unwrap_or("").to_string()));
             updated = true;
         }
 
         if let Some(status) = self.status
         {
-            sql.push_str(&format!("status = ?{}, ", params.len() + 1));
+            sql.push_str(&format!("status = ?{} ", params.len() + 1));
             params.push(Value::Integer(status.as_int()));
             updated = true;
         }
 
         if let Some(priority) = self.priority
         {
-            sql.push_str(&format!("priority = ?{}, ", params.len() + 1));
-            params.push(priority.map_or(Value::Null, |p| Value::Integer(p.as_int())));
+            sql.push_str(&format!("priority = ?{} ", params.len() + 1));
+            params.push(Value::Integer(priority.map_or(FeaturePriority::default().as_int(), |p| p.as_int())));
             updated = true;
         }
 
         if let Some(assign_member_id) = self.assign_member_id
         {
-            sql.push_str(&format!("assign_member_id = ?{}, ", params.len() + 1));
-            params.push(assign_member_id.map_or(Value::Null, |id| Value::Integer(id)));
+            sql.push_str(&format!("assign_member_id = ?{} ", params.len() + 1));
+            params.push(Value::Integer(assign_member_id.unwrap_or(0)));
+            updated = true;
+        }
+
+        if let Some(story_id) = self.story_id
+        {
+            sql.push_str(&format!("story_id = ?{} ", params.len() + 1));
+            params.push(Value::Integer(story_id.unwrap_or(0)));
+            updated = true;
+        }
+
+        if let Some(release_id) = self.release_id
+        {
+            sql.push_str(&format!("release_id = ?{} ", params.len() + 1));
+            params.push(Value::Integer(release_id.unwrap_or(0)));
             updated = true;
         }
 
@@ -167,21 +200,23 @@ impl SampleUpdateBuilder for TaskUpdateBuilder<'_>
     }
 }
 
-pub enum TaskCondition
+pub enum FeatureCondition
 {
-    Status(TaskStatus),
-    Priority(TaskPriority),
-    Assign(i64),
+    Status(FeatureStatus),
+    Priority(FeaturePriority),
+    AssignMember(i64),
+    Story(i64),
+    Release(i64),
     CreatedAt(i64),
     UpdatedAt(i64),
 }
 
-pub struct TaskQueryBuilder
+pub struct FeatureQueryBuilder
 {
-    conditions: Vec<(SqlRelation, SqlComparation, TaskCondition)>,
+    conditions: Vec<(SqlRelation, SqlComparation, FeatureCondition)>,
 }
 
-impl TaskQueryBuilder
+impl FeatureQueryBuilder
 {
     pub fn new() -> Self
     {
@@ -189,7 +224,7 @@ impl TaskQueryBuilder
     }
 
     pub fn push_condition(
-        mut self, relation: SqlRelation, comparation: SqlComparation, condition: TaskCondition,
+        mut self, relation: SqlRelation, comparation: SqlComparation, condition: FeatureCondition,
     ) -> Self
     {
         let mut relation = relation;
@@ -200,7 +235,7 @@ impl TaskQueryBuilder
     }
 }
 
-impl SampleQueryBuilder for TaskQueryBuilder
+impl SampleQueryBuilder for FeatureQueryBuilder
 {
     fn query_sql(&self) -> (String, Vec<Value>)
     {
@@ -213,27 +248,37 @@ impl SampleQueryBuilder for TaskQueryBuilder
 
             match condition
             {
-                TaskCondition::Status(s) =>
+                FeatureCondition::Status(s) =>
                 {
                     sql.push_str(&format!("status {} ?{} ", comparation.as_str(), params.len() + 1));
                     params.push(Value::Integer(s.as_int()));
                 }
-                TaskCondition::Priority(p) =>
+                FeatureCondition::Priority(p) =>
                 {
                     sql.push_str(&format!("priority {} ?{} ", comparation.as_str(), params.len() + 1));
                     params.push(Value::Integer(p.as_int()));
                 }
-                TaskCondition::Assign(id) =>
+                FeatureCondition::AssignMember(id) =>
                 {
                     sql.push_str(&format!("assign_member_id {} ?{} ", comparation.as_str(), params.len() + 1));
                     params.push(Value::Integer(*id));
                 }
-                TaskCondition::CreatedAt(v) =>
+                FeatureCondition::Story(id) =>
+                {
+                    sql.push_str(&format!("story_id {} ?{} ", comparation.as_str(), params.len() + 1));
+                    params.push(Value::Integer(*id));
+                }
+                FeatureCondition::Release(id) =>
+                {
+                    sql.push_str(&format!("release_id {} ?{} ", comparation.as_str(), params.len() + 1));
+                    params.push(Value::Integer(*id));
+                }
+                FeatureCondition::CreatedAt(v) =>
                 {
                     sql.push_str(&format!("created_at {} ?{} ", comparation.as_str(), params.len() + 1));
                     params.push(Value::Integer(*v));
                 }
-                TaskCondition::UpdatedAt(v) =>
+                FeatureCondition::UpdatedAt(v) =>
                 {
                     sql.push_str(&format!("updated_at {} ?{} ", comparation.as_str(), params.len() + 1));
                     params.push(Value::Integer(*v));
@@ -245,30 +290,28 @@ impl SampleQueryBuilder for TaskQueryBuilder
     }
 }
 
-pub struct TaskTable<'a>
+pub struct FeatureTable<'a>
 {
     _marker: std::marker::PhantomData<&'a ()>,
 }
 
-impl<'a> SampleTable for TaskTable<'a>
+impl<'a> SampleTable for FeatureTable<'a>
 {
-    type Data = TaskData;
+    type Data = FeatureData;
 
-    type CreateBuilder = TaskCreateBuilder;
+    type CreateBuilder = FeatureCreateBuilder;
 
-    type UpdateBuilder = TaskUpdateBuilder<'a>;
+    type UpdateBuilder = FeatureUpdateBuilder<'a>;
 
-    type QueryBuilder = TaskQueryBuilder;
+    type QueryBuilder = FeatureQueryBuilder;
 
     fn name() -> &'static str
     {
-        "task"
+        "feature"
     }
 
     fn columns() -> &'static str
     {
-        "id, summary, description, status, priority, assign_member_id, created_at, updated_at"
+        "id, summary, description, status, priority, assign_member_id, story_id, release_id, created_at, updated_at"
     }
 }
-
-pub type TaskSample<'a> = SampleTemplate<TaskTable<'a>>;

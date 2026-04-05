@@ -1,9 +1,9 @@
 mod template;
 
+pub use template::SampleTemplate;
+
 use anyhow::Result;
 use rusqlite::types::Value;
-
-pub mod task;
 
 pub trait SampleData
 {
@@ -37,7 +37,7 @@ pub trait SampleTable
     fn name() -> &'static str;
     fn columns() -> &'static str;
 
-    fn column_id() -> &'static str
+    fn identifier() -> &'static str
     {
         "id"
     }

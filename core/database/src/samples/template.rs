@@ -24,7 +24,7 @@ impl<T: SampleTable> SampleTemplate<T>
 
     pub fn remove(database: &Database, id: i64) -> Result<()>
     {
-        let sql = format!("DELETE FROM {} WHERE {} = ?1", T::name(), T::column_id());
+        let sql = format!("DELETE FROM {} WHERE {} = ?1", T::name(), T::identifier());
 
         database.connection().execute(&sql, params![id])?;
         Ok(())
@@ -32,7 +32,7 @@ impl<T: SampleTable> SampleTemplate<T>
 
     pub fn search(database: &Database, id: i64) -> Result<Option<T::Data>>
     {
-        let sql = format!("SELECT {} FROM {} WHERE {} = ?1", T::columns(), T::name(), T::column_id());
+        let sql = format!("SELECT {} FROM {} WHERE {} = ?1", T::columns(), T::name(), T::identifier());
 
         let mut statements = database.connection().prepare(&sql)?;
         let mut rows = statements.query(params![id])?;
@@ -47,7 +47,7 @@ impl<T: SampleTable> SampleTemplate<T>
         let (update_sql, mut params) = update_builder.update_sql();
         params.push(Value::Integer(id)); // Add the ID as the last parameter for the WHERE clause
 
-        let sql = format!("UPDATE {} SET {} WHERE {} = ?{}", T::name(), update_sql, T::column_id(), params.len());
+        let sql = format!("UPDATE {} SET {} WHERE {} = ?{}", T::name(), update_sql, T::identifier(), params.len());
 
         database.connection().execute(&sql, params_from_iter(params.iter()))?;
         Ok(())
