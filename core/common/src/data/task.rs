@@ -16,13 +16,13 @@ impl TaskStatus
     {
         match self
         {
-            TaskStatus::New => 0,
-            TaskStatus::InProgress => 1,
-            TaskStatus::Delay => 2,
-            TaskStatus::Postponed => 3,
-            TaskStatus::Blocked => 4,
-            TaskStatus::Canceled => 5,
-            TaskStatus::Done => 6,
+            Self::New => 0,
+            Self::InProgress => 1,
+            Self::Delay => 2,
+            Self::Postponed => 3,
+            Self::Blocked => 4,
+            Self::Canceled => 5,
+            Self::Done => 6,
         }
     }
 
@@ -30,13 +30,13 @@ impl TaskStatus
     {
         match self
         {
-            TaskStatus::New => "New",
-            TaskStatus::InProgress => "In Progress",
-            TaskStatus::Delay => "Delay",
-            TaskStatus::Postponed => "Postponed",
-            TaskStatus::Blocked => "Blocked",
-            TaskStatus::Canceled => "Canceled",
-            TaskStatus::Done => "Done",
+            Self::New => "New",
+            Self::InProgress => "In Progress",
+            Self::Delay => "Delay",
+            Self::Postponed => "Postponed",
+            Self::Blocked => "Blocked",
+            Self::Canceled => "Canceled",
+            Self::Done => "Done",
         }
     }
 }
@@ -45,7 +45,7 @@ impl Default for TaskStatus
 {
     fn default() -> Self
     {
-        TaskStatus::New
+        Self::New
     }
 }
 impl From<i64> for TaskStatus
@@ -54,14 +54,14 @@ impl From<i64> for TaskStatus
     {
         match value
         {
-            0 => TaskStatus::New,
-            1 => TaskStatus::InProgress,
-            2 => TaskStatus::Delay,
-            3 => TaskStatus::Postponed,
-            4 => TaskStatus::Blocked,
-            5 => TaskStatus::Canceled,
-            6 => TaskStatus::Done,
-            _ => TaskStatus::default(),
+            0 => Self::New,
+            1 => Self::InProgress,
+            2 => Self::Delay,
+            3 => Self::Postponed,
+            4 => Self::Blocked,
+            5 => Self::Canceled,
+            6 => Self::Done,
+            _ => Self::default(),
         }
     }
 }
@@ -82,11 +82,11 @@ impl TaskPriority
     {
         match self
         {
-            TaskPriority::Backlog => 0,
-            TaskPriority::Low => 1,
-            TaskPriority::Medium => 2,
-            TaskPriority::High => 3,
-            TaskPriority::Critical => 4,
+            Self::Backlog => 0,
+            Self::Low => 1,
+            Self::Medium => 2,
+            Self::High => 3,
+            Self::Critical => 4,
         }
     }
 
@@ -94,11 +94,11 @@ impl TaskPriority
     {
         match self
         {
-            TaskPriority::Backlog => "Backlog",
-            TaskPriority::Low => "Low",
-            TaskPriority::Medium => "Medium",
-            TaskPriority::High => "High",
-            TaskPriority::Critical => "Critical",
+            Self::Backlog => "Backlog",
+            Self::Low => "Low",
+            Self::Medium => "Medium",
+            Self::High => "High",
+            Self::Critical => "Critical",
         }
     }
 }
@@ -107,7 +107,7 @@ impl Default for TaskPriority
 {
     fn default() -> Self
     {
-        TaskPriority::Medium
+        Self::Medium
     }
 }
 
@@ -117,12 +117,12 @@ impl From<i64> for TaskPriority
     {
         match value
         {
-            0 => TaskPriority::Backlog,
-            1 => TaskPriority::Low,
-            2 => TaskPriority::Medium,
-            3 => TaskPriority::High,
-            4 => TaskPriority::Critical,
-            _ => TaskPriority::default(),
+            0 => Self::Backlog,
+            1 => Self::Low,
+            2 => Self::Medium,
+            3 => Self::High,
+            4 => Self::Critical,
+            _ => Self::default(),
         }
     }
 }
