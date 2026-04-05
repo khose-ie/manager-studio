@@ -144,49 +144,49 @@ impl SampleUpdateBuilder for FeatureUpdateBuilder<'_>
 
         if let Some(summary) = self.summary
         {
-            sql.push_str(&format!("summary = ?{} ", params.len() + 1));
+            sql.push_str(&format!("summary = ?{}, ", params.len() + 1));
             params.push(Value::Text(summary.to_string()));
             updated = true;
         }
 
         if let Some(description) = self.description
         {
-            sql.push_str(&format!("description = ?{} ", params.len() + 1));
+            sql.push_str(&format!("description = ?{}, ", params.len() + 1));
             params.push(Value::Text(description.unwrap_or("").to_string()));
             updated = true;
         }
 
         if let Some(status) = self.status
         {
-            sql.push_str(&format!("status = ?{} ", params.len() + 1));
+            sql.push_str(&format!("status = ?{}, ", params.len() + 1));
             params.push(Value::Integer(status.as_int()));
             updated = true;
         }
 
         if let Some(priority) = self.priority
         {
-            sql.push_str(&format!("priority = ?{} ", params.len() + 1));
+            sql.push_str(&format!("priority = ?{}, ", params.len() + 1));
             params.push(Value::Integer(priority.map_or(FeaturePriority::default().as_int(), |p| p.as_int())));
             updated = true;
         }
 
         if let Some(assign_member_id) = self.assign_member_id
         {
-            sql.push_str(&format!("assign_member_id = ?{} ", params.len() + 1));
+            sql.push_str(&format!("assign_member_id = ?{}, ", params.len() + 1));
             params.push(Value::Integer(assign_member_id.unwrap_or(0)));
             updated = true;
         }
 
         if let Some(story_id) = self.story_id
         {
-            sql.push_str(&format!("story_id = ?{} ", params.len() + 1));
+            sql.push_str(&format!("story_id = ?{}, ", params.len() + 1));
             params.push(Value::Integer(story_id.unwrap_or(0)));
             updated = true;
         }
 
         if let Some(release_id) = self.release_id
         {
-            sql.push_str(&format!("release_id = ?{} ", params.len() + 1));
+            sql.push_str(&format!("release_id = ?{}, ", params.len() + 1));
             params.push(Value::Integer(release_id.unwrap_or(0)));
             updated = true;
         }
@@ -313,5 +313,103 @@ impl<'a> SampleTable for FeatureTable<'a>
     fn columns() -> &'static str
     {
         "id, summary, description, status, priority, assign_member_id, story_id, release_id, created_at, updated_at"
+    }
+}
+
+#[cfg(test)]
+mod tests
+{
+    use super::*;
+    use crate::utest::{insert_member, setup_database};
+
+    #[test]
+    fn feature_sample_supports_create_search_update_query_and_remove()
+    {
+        let database = setup_database("feature_sample");
+        let member_id = insert_member(&database, "Bob");
+
+        let feature_id = FeatureSample::create(&database, &FeatureCreateBuilder::new("Roadmap feature"))
+            .expect("should create feature");
+
+        let created_feature = FeatureSample::search(&database, feature_id)
+            .expect("search should succeed")
+            .expect("created feature should exist");
+
+        assert_eq!(created_feature.id, feature_id);
+        assert_eq!(created_feature.name, "Roadmap feature");
+        assert!(created_feature.description.is_none());
+        assert_eq!(created_feature.status.as_int(), FeatureStatus::New.as_int());
+        assert!(created_feature.priority.is_none());
+        assert!(created_feature.assign_member_id.is_none());
+        assert!(created_feature.story_id.is_none());
+        assert!(created_feature.release_id.is_none());
+        assert!(created_feature.created_at > 0);
+        assert_eq!(created_feature.created_at, created_feature.updated_at);
+
+        FeatureSample::update(
+            &database,
+            feature_id,
+            FeatureUpdateBuilder::new()
+                .set_summary("Ship roadmap feature")
+                .set_description(Some("Cover feature CRUD operations"))
+                .set_status(FeatureStatus::Done)
+                .set_priority(Some(FeaturePriority::Critical))
+                .set_assign_member_id(Some(member_id))
+                .set_story_id(Some(10))
+                .set_release_id(Some(20)),
+        )
+        .expect("should update feature");
+
+        let updated_feature = FeatureSample::search(&database, feature_id)
+            .expect("search after update should succeed")
+            .expect("updated feature should exist");
+
+        assert_eq!(updated_feature.name, "Ship roadmap feature");
+        assert_eq!(updated_feature.description.as_deref(), Some("Cover feature CRUD operations"));
+        assert_eq!(updated_feature.status.as_int(), FeatureStatus::Done.as_int());
+        assert_eq!(
+            updated_feature.priority.map(|priority| priority.as_int()),
+            Some(FeaturePriority::Critical.as_int())
+        );
+        assert_eq!(updated_feature.assign_member_id, Some(member_id));
+        assert_eq!(updated_feature.story_id, Some(10));
+        assert_eq!(updated_feature.release_id, Some(20));
+        assert!(updated_feature.updated_at >= updated_feature.created_at);
+
+        let second_feature_id = FeatureSample::create(&database, &FeatureCreateBuilder::new("Backlog feature"))
+            .expect("should create second feature");
+
+        FeatureSample::update(
+            &database,
+            second_feature_id,
+            FeatureUpdateBuilder::new()
+                .set_status(FeatureStatus::Implementing)
+                .set_priority(Some(FeaturePriority::Low)),
+        )
+        .expect("should update second feature");
+
+        let queried_features = FeatureSample::query(
+            &database,
+            FeatureQueryBuilder::new()
+                .push_condition(
+                    SqlRelation::And,
+                    SqlComparation::Equal,
+                    FeatureCondition::Status(FeatureStatus::Done),
+                )
+                .push_condition(
+                    SqlRelation::And,
+                    SqlComparation::Equal,
+                    FeatureCondition::Priority(FeaturePriority::Critical),
+                ),
+        )
+        .expect("query should succeed");
+
+        assert_eq!(queried_features.len(), 1);
+        assert_eq!(queried_features[0].id, feature_id);
+
+        FeatureSample::remove(&database, feature_id).expect("should remove feature");
+
+        let removed_feature = FeatureSample::search(&database, feature_id).expect("search after remove should succeed");
+        assert!(removed_feature.is_none());
     }
 }

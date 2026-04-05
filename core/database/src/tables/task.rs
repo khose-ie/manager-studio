@@ -273,3 +273,91 @@ impl<'a> SampleTable for TaskTable<'a>
         "id, summary, description, status, priority, assign_member_id, created_at, updated_at"
     }
 }
+
+#[cfg(test)]
+mod tests
+{
+    use super::*;
+    use crate::utest::{insert_member, setup_database};
+
+    #[test]
+    fn task_sample_supports_create_search_update_query_and_remove()
+    {
+        let database = setup_database("task_sample");
+        let member_id = insert_member(&database, "Alice");
+
+        let task_id = TaskSample::create(&database, &TaskCreateBuilder::new("Write unit test"))
+            .expect("should create task");
+
+        let created_task = TaskSample::search(&database, task_id)
+            .expect("search should succeed")
+            .expect("created task should exist");
+
+        assert_eq!(created_task.id, task_id);
+        assert_eq!(created_task.summary, "Write unit test");
+        assert!(created_task.description.is_none());
+        assert_eq!(created_task.status.as_int(), TaskStatus::New.as_int());
+        assert!(created_task.priority.is_none());
+        assert!(created_task.assign_member_id.is_none());
+        assert!(created_task.created_at > 0);
+        assert_eq!(created_task.created_at, created_task.updated_at);
+
+        TaskSample::update(
+            &database,
+            task_id,
+            TaskUpdateBuilder::new()
+                .set_summary("Ship task sample tests")
+                .set_description(Some("Cover CRUD operations"))
+                .set_status(TaskStatus::Done)
+                .set_priority(Some(TaskPriority::High))
+                .set_assign_member_id(Some(member_id)),
+        )
+        .expect("should update task");
+
+        let updated_task = TaskSample::search(&database, task_id)
+            .expect("search after update should succeed")
+            .expect("updated task should exist");
+
+        assert_eq!(updated_task.summary, "Ship task sample tests");
+        assert_eq!(updated_task.description.as_deref(), Some("Cover CRUD operations"));
+        assert_eq!(updated_task.status.as_int(), TaskStatus::Done.as_int());
+        assert_eq!(
+            updated_task.priority.map(|priority| priority.as_int()),
+            Some(TaskPriority::High.as_int())
+        );
+        assert_eq!(updated_task.assign_member_id, Some(member_id));
+        assert!(updated_task.updated_at >= updated_task.created_at);
+
+        let second_task_id = TaskSample::create(&database, &TaskCreateBuilder::new("Keep backlog item"))
+            .expect("should create second task");
+
+        TaskSample::update(
+            &database,
+            second_task_id,
+            TaskUpdateBuilder::new()
+                .set_status(TaskStatus::InProgress)
+                .set_priority(Some(TaskPriority::Low)),
+        )
+        .expect("should update second task");
+
+        let queried_tasks = TaskSample::query(
+            &database,
+            TaskQueryBuilder::new()
+                .push_condition(SqlRelation::And, SqlComparation::Equal, TaskCondition::Status(TaskStatus::Done))
+                .push_condition(
+                    SqlRelation::And,
+                    SqlComparation::Equal,
+                    TaskCondition::Priority(TaskPriority::High),
+                ),
+        )
+        .expect("query should succeed");
+
+        assert_eq!(queried_tasks.len(), 1);
+        assert_eq!(queried_tasks[0].id, task_id);
+
+        TaskSample::remove(&database, task_id).expect("should remove task");
+
+        let removed_task = TaskSample::search(&database, task_id).expect("search after remove should succeed");
+        assert!(removed_task.is_none());
+    }
+}
