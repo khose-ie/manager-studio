@@ -22,10 +22,11 @@ CREATE TABLE IF NOT EXISTS module (
 CREATE TABLE IF NOT EXISTS member (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
-    role TEXT,
-    state TEXT,
+    role TEXT NOT NULL,
+    state INTEGER NOT NULL,
     state_due_date INTEGER,
-    created_at INTEGER NOT NULL
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
 );
 
 CREATE TABLE IF NOT EXISTS task (
