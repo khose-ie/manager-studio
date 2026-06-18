@@ -2,7 +2,7 @@ use anyhow::Result;
 use manager_studio_common::data::MemberStatus;
 use rusqlite::{Row, types::Value};
 
-use crate::samples::{SampleCreateBuilder, SampleData, SampleUpdateBuilder};
+use crate::samples::{SampleCreateBuilder, SampleData, SamplePatch, SampleUpdateBuilder};
 
 pub struct MemberData
 {
@@ -65,24 +65,20 @@ impl SampleCreateBuilder for MemberCreateBuilder
     }
 }
 
+#[derive(Default)]
 pub struct MemberUpdateBuilder
 {
     pub name: Option<String>,
     pub role: Option<String>,
     pub status: Option<MemberStatus>,
-    pub status_due_date: Option<Option<i64>>,
+    pub status_due_date: SamplePatch<i64>,
 }
 
 impl MemberUpdateBuilder
 {
     pub fn new() -> Self
     {
-        Self {
-            name: None,
-            role: None,
-            status: None,
-            status_due_date: None,
-        }
+        Self::default()
     }
 
     pub fn set_name(&mut self, name: &str) -> &mut Self
@@ -105,19 +101,23 @@ impl MemberUpdateBuilder
 
     pub fn set_status_due_date(&mut self, due_date: Option<i64>) -> &mut Self
     {
-        self.status_due_date = Some(due_date);
+        self.status_due_date = match due_date
+        {
+            Some(due_date) => SamplePatch::set(due_date),
+            None => SamplePatch::clear(),
+        };
         self
     }
 }
 
 impl SampleUpdateBuilder for MemberUpdateBuilder
 {
-    fn update_sql(&self) -> (String, Vec<Value>)
+    fn update_sql(&self) -> Option<(String, Vec<Value>)>
     {
         let mut sql = String::new();
         let mut params = Vec::new();
 
-                let mut updated: bool = false;
+        let mut updated = false;
 
         if let Some(name) = &self.name
         {
@@ -140,21 +140,30 @@ impl SampleUpdateBuilder for MemberUpdateBuilder
             updated = true;
         }
 
-        if let Some(status_due_date) = self.status_due_date
+        match self.status_due_date
         {
-            sql.push_str(&format!("status_due_date = ?{}, ", params.len() + 1));
-            match status_due_date
+            SamplePatch::Set(status_due_date) =>
             {
-                Some(due_date) => params.push(Value::Integer(due_date)),
-                None => params.push(Value::Null),
+                sql.push_str(&format!("status_due_date = ?{}, ", params.len() + 1));
+                params.push(Value::Integer(status_due_date));
+                updated = true;
             }
+            SamplePatch::Clear =>
+            {
+                sql.push_str(&format!("status_due_date = ?{}, ", params.len() + 1));
+                params.push(Value::Null);
+                updated = true;
+            }
+            SamplePatch::Unchanged => {}
         }
 
-        if updated
+        if !updated
         {
-            sql.push_str(&format!("updated_at = strftime('%s','now')"));
+            return None;
         }
 
-        (sql, params)
+        sql.push_str("updated_at = strftime('%s','now')");
+
+        Some((sql, params))
     }
 }

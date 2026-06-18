@@ -5,7 +5,8 @@ use rusqlite::types::Value;
 
 use crate::common::{SqlComparation, SqlRelation};
 use crate::samples::{
-    SampleCreateBuilder, SampleData, SampleQueryBuilder, SampleTable, SampleTemplate, SampleUpdateBuilder,
+    SampleCreateBuilder, SampleData, SamplePatch, SampleQueryBuilder, SampleTable, SampleTemplate,
+    SampleUpdateBuilder,
 };
 
 pub type TaskSample<'a> = SampleTemplate<TaskTable<'a>>;
@@ -73,10 +74,10 @@ impl SampleCreateBuilder for TaskCreateBuilder
 pub struct TaskUpdateBuilder<'a>
 {
     pub summary: Option<&'a str>,
-    pub description: Option<Option<&'a str>>,
+    pub description: SamplePatch<&'a str>,
     pub status: Option<TaskStatus>,
-    pub priority: Option<Option<TaskPriority>>,
-    pub assign_member_id: Option<Option<i64>>,
+    pub priority: SamplePatch<TaskPriority>,
+    pub assign_member_id: SamplePatch<i64>,
 }
 
 impl<'a> TaskUpdateBuilder<'a>
@@ -94,7 +95,11 @@ impl<'a> TaskUpdateBuilder<'a>
 
     pub fn set_description(mut self, description: Option<&'a str>) -> Self
     {
-        self.description = Some(description);
+        self.description = match description
+        {
+            Some(description) => SamplePatch::set(description),
+            None => SamplePatch::clear(),
+        };
         self
     }
 
@@ -106,25 +111,33 @@ impl<'a> TaskUpdateBuilder<'a>
 
     pub fn set_priority(mut self, priority: Option<TaskPriority>) -> Self
     {
-        self.priority = Some(priority);
+        self.priority = match priority
+        {
+            Some(priority) => SamplePatch::set(priority),
+            None => SamplePatch::clear(),
+        };
         self
     }
 
     pub fn set_assign_member_id(mut self, member_id: Option<i64>) -> Self
     {
-        self.assign_member_id = Some(member_id);
+        self.assign_member_id = match member_id
+        {
+            Some(member_id) => SamplePatch::set(member_id),
+            None => SamplePatch::clear(),
+        };
         self
     }
 }
 
 impl SampleUpdateBuilder for TaskUpdateBuilder<'_>
 {
-    fn update_sql(&self) -> (String, Vec<Value>)
+    fn update_sql(&self) -> Option<(String, Vec<Value>)>
     {
         let mut sql = String::new();
         let mut params = Vec::new();
 
-        let mut updated: bool = false;
+        let mut updated = false;
 
         if let Some(summary) = self.summary
         {
@@ -133,11 +146,21 @@ impl SampleUpdateBuilder for TaskUpdateBuilder<'_>
             updated = true;
         }
 
-        if let Some(description) = self.description
+        match self.description
         {
-            sql.push_str(&format!("description = ?{}, ", params.len() + 1));
-            params.push(description.map_or(Value::Null, |d| Value::Text(d.to_string())));
-            updated = true;
+            SamplePatch::Set(description) =>
+            {
+                sql.push_str(&format!("description = ?{}, ", params.len() + 1));
+                params.push(Value::Text(description.to_string()));
+                updated = true;
+            }
+            SamplePatch::Clear =>
+            {
+                sql.push_str(&format!("description = ?{}, ", params.len() + 1));
+                params.push(Value::Null);
+                updated = true;
+            }
+            SamplePatch::Unchanged => {}
         }
 
         if let Some(status) = self.status
@@ -147,26 +170,48 @@ impl SampleUpdateBuilder for TaskUpdateBuilder<'_>
             updated = true;
         }
 
-        if let Some(priority) = self.priority
+        match self.priority
         {
-            sql.push_str(&format!("priority = ?{}, ", params.len() + 1));
-            params.push(priority.map_or(Value::Null, |p| Value::Integer(p.as_int())));
-            updated = true;
+            SamplePatch::Set(priority) =>
+            {
+                sql.push_str(&format!("priority = ?{}, ", params.len() + 1));
+                params.push(Value::Integer(priority.as_int()));
+                updated = true;
+            }
+            SamplePatch::Clear =>
+            {
+                sql.push_str(&format!("priority = ?{}, ", params.len() + 1));
+                params.push(Value::Null);
+                updated = true;
+            }
+            SamplePatch::Unchanged => {}
         }
 
-        if let Some(assign_member_id) = self.assign_member_id
+        match self.assign_member_id
         {
-            sql.push_str(&format!("assign_member_id = ?{}, ", params.len() + 1));
-            params.push(assign_member_id.map_or(Value::Null, |id| Value::Integer(id)));
-            updated = true;
+            SamplePatch::Set(assign_member_id) =>
+            {
+                sql.push_str(&format!("assign_member_id = ?{}, ", params.len() + 1));
+                params.push(Value::Integer(assign_member_id));
+                updated = true;
+            }
+            SamplePatch::Clear =>
+            {
+                sql.push_str(&format!("assign_member_id = ?{}, ", params.len() + 1));
+                params.push(Value::Null);
+                updated = true;
+            }
+            SamplePatch::Unchanged => {}
         }
 
-        if updated == true
+        if !updated
         {
-            sql.push_str(&format!("updated_at = strftime('%s','now')"));
+            return None;
         }
 
-        (sql, params)
+        sql.push_str("updated_at = strftime('%s','now')");
+
+        Some((sql, params))
     }
 }
 

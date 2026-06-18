@@ -44,7 +44,11 @@ impl<T: SampleTable> SampleTemplate<T>
 
     pub fn update(database: &Database, id: i64, update_builder: T::UpdateBuilder) -> Result<()>
     {
-        let (update_sql, mut params) = update_builder.update_sql();
+        let Some((update_sql, mut params)) = update_builder.update_sql() else
+        {
+            return Ok(());
+        };
+
         params.push(Value::Integer(id)); // Add the ID as the last parameter for the WHERE clause
 
         let sql = format!("UPDATE {} SET {} WHERE {} = ?{}", T::name(), update_sql, T::identifier(), params.len());

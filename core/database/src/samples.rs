@@ -5,6 +5,33 @@ pub use template::SampleTemplate;
 use anyhow::Result;
 use rusqlite::types::Value;
 
+#[derive(Default)]
+pub enum SamplePatch<T>
+{
+    #[default]
+    Unchanged,
+    Set(T),
+    Clear,
+}
+
+impl<T> SamplePatch<T>
+{
+    pub fn set(value: T) -> Self
+    {
+        Self::Set(value)
+    }
+
+    pub fn clear() -> Self
+    {
+        Self::Clear
+    }
+
+    pub fn is_changed(&self) -> bool
+    {
+        !matches!(self, Self::Unchanged)
+    }
+}
+
 pub trait SampleData
 {
     fn from_row(row: &rusqlite::Row) -> Result<Self>
@@ -19,7 +46,7 @@ pub trait SampleCreateBuilder
 
 pub trait SampleUpdateBuilder
 {
-    fn update_sql(&self) -> (String, Vec<Value>);
+    fn update_sql(&self) -> Option<(String, Vec<Value>)>;
 }
 
 pub trait SampleQueryBuilder
