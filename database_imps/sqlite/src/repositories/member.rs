@@ -55,16 +55,14 @@ impl MemberRepository<DatabaseSqlite> for MemberSqlite<DatabaseSqlite>
         #[rustfmt::skip]
         let member =
             database.connection()
-                    .prepare("SELECT id, name, role, active, active_due_date, created_at, updated_at FROM member WHERE id = ?1")?
+                    .prepare("SELECT * FROM member WHERE id = ?1")?
                     .query_row([id], |row| Self::row_to_data(row))?;
         Ok(member)
     }
 
     fn select(&self, database: &DatabaseSqlite) -> Result<Vec<MemberData>>
     {
-        let mut statement =
-            database.connection().prepare("SELECT id, name, role, active, active_due_date, \
-                                            created_at, updated_at FROM member")?;
+        let mut statement = database.connection().prepare("SELECT * FROM member")?;
         let member_iter = statement.query_map([], |row| Self::row_to_data(row))?;
         let mut members = Vec::new();
 

@@ -1,7 +1,7 @@
 use anyhow::Result;
 use manager_studio_database::Database;
 use manager_studio_database::repositories::entity::{EntityData, EntityRepository};
-use rusqlite::{params, Row};
+use rusqlite::{Row, params};
 
 use crate::DatabaseSqlite;
 
@@ -14,7 +14,9 @@ impl EntitySqlite<DatabaseSqlite>
 {
     pub fn row_to_data(row: &Row) -> Result<EntityData, rusqlite::Error>
     {
-        Ok(EntityData { id: row.get("id")?, name: row.get("name")?, created_at: row.get("created_at")? })
+        Ok(EntityData { id: row.get("id")?,
+                        name: row.get("name")?,
+                        created_at: row.get("created_at")? })
     }
 }
 
@@ -22,10 +24,9 @@ impl EntityRepository<DatabaseSqlite> for EntitySqlite<DatabaseSqlite>
 {
     fn insert(&self, database: &DatabaseSqlite, name: &str) -> Result<()>
     {
-        database.connection().execute(
-            "INSERT INTO entity (name, created_at) VALUES (?1, strftime('%s','now'))",
-            [name],
-        )?;
+        database.connection().execute("INSERT INTO entity (name, created_at) VALUES (?1, \
+                                        strftime('%s','now'))",
+                                       [name])?;
         Ok(())
     }
 
@@ -46,7 +47,7 @@ impl EntityRepository<DatabaseSqlite> for EntitySqlite<DatabaseSqlite>
     fn search(&self, database: &DatabaseSqlite, id: i64) -> Result<EntityData>
     {
         let entity = database.connection()
-                             .prepare("SELECT id, name, created_at FROM entity WHERE id = ?1")?
+                             .prepare("SELECT * FROM entity WHERE id = ?1")?
                              .query_row([id], |row| Self::row_to_data(row))?;
         Ok(entity)
     }

@@ -1,4 +1,10 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+
+pub struct Entity
+{
+    pub entity_type: i64,
+    pub id: i64,
+}
 pub enum LinkRelation
 {
     Relate,

@@ -14,7 +14,9 @@ impl ModuleSqlite<DatabaseSqlite>
 {
     pub fn row_to_data(row: &Row) -> Result<ModuleData, rusqlite::Error>
     {
-        Ok(ModuleData { id: row.get("id")?, name: row.get("name")?, created_at: row.get("created_at")? })
+        Ok(ModuleData { id: row.get("id")?,
+                        name: row.get("name")?,
+                        created_at: row.get("created_at")? })
     }
 }
 
@@ -22,10 +24,9 @@ impl ModuleRepository<DatabaseSqlite> for ModuleSqlite<DatabaseSqlite>
 {
     fn insert(&self, database: &DatabaseSqlite, name: &str) -> Result<()>
     {
-        database.connection().execute(
-            "INSERT INTO module (name, created_at) VALUES (?1, strftime('%s','now'))",
-            [name],
-        )?;
+        #[rustfmt::skip]
+        database.connection().execute("INSERT INTO module (name, created_at) VALUES (?1, strftime('%s','now'))",
+                                       [name])?;
         Ok(())
     }
 
@@ -38,7 +39,7 @@ impl ModuleRepository<DatabaseSqlite> for ModuleSqlite<DatabaseSqlite>
     fn search(&self, database: &DatabaseSqlite, id: i64) -> Result<ModuleData>
     {
         let module = database.connection()
-                             .prepare("SELECT id, name, created_at FROM module WHERE id = ?1")?
+                             .prepare("SELECT * FROM module WHERE id = ?1")?
                              .query_row([id], |row| Self::row_to_data(row))?;
         Ok(module)
     }
@@ -46,7 +47,7 @@ impl ModuleRepository<DatabaseSqlite> for ModuleSqlite<DatabaseSqlite>
     fn select(&self, database: &DatabaseSqlite) -> Result<Vec<ModuleData>>
     {
         let mut modules = Vec::new();
-        let mut statement = database.connection().prepare("SELECT id, name, created_at FROM module")?;
+        let mut statement = database.connection().prepare("SELECT * FROM module")?;
         let module_iter = statement.query_map([], |row| Self::row_to_data(row))?;
 
         module_iter.for_each(|x| x.map_or((), |module| modules.push(module)));

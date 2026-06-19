@@ -72,8 +72,85 @@ impl TopicRepository<DatabaseSqlite> for TopicSqlite<DatabaseSqlite>
     {
         let mut topics = Vec::new();
         let mut statement = database.connection().prepare("SELECT * FROM topic")?;
-        let topic_iter = statement.query_map([], |row| Self::row_to_data(row))?;
-        topic_iter.for_each(|x| x.map_or((), |topic| topics.push(topic)));
+
+        #[rustfmt::skip]
+        statement.query_map([], |row| Self::row_to_data(row))?
+                 .for_each(|x| { x.map_or((), |topic| { topics.push(topic) }) });
+
+        Ok(topics)
+    }
+
+    fn select_by_assigned_member(&self, database: &DatabaseSqlite, assign_member_id: i64)
+                                 -> Result<Vec<TopicData>>
+    {
+        let mut topics = Vec::new();
+        let mut statement =
+            database.connection().prepare("SELECT * FROM topic WHERE assign_member_id = ?1")?;
+
+        statement.query_map([assign_member_id], |row| Self::row_to_data(row))?
+                 .for_each(|x| x.map_or((), |topic| topics.push(topic)));
+
+        Ok(topics)
+    }
+
+    fn select_open(&self, database: &DatabaseSqlite) -> Result<Vec<TopicData>>
+    {
+        let mut topics = Vec::new();
+        let mut statement =
+            database.connection()
+                    .prepare("SELECT * FROM topic WHERE status != ?1 AND status != ?2")?;
+
+        #[rustfmt::skip]
+        statement.query_map([TopicStatus::Done.as_int(), TopicStatus::Canceled.as_int()], 
+                            |row| { Self::row_to_data(row) })?
+                 .for_each(|x| x.map_or((), |topic| topics.push(topic)));
+
+        Ok(topics)
+    }
+
+    fn select_open_by_priority(&self, database: &DatabaseSqlite, priority: TopicPriority)
+                               -> Result<Vec<TopicData>>
+    {
+        let mut topics = Vec::new();
+        let mut statement =
+            database.connection().prepare("SELECT * FROM topic WHERE status != ?1 AND status \
+                                            != ?2 AND priority = ?3")?;
+
+        #[rustfmt::skip]
+        statement.query_map([TopicStatus::Done.as_int(), TopicStatus::Canceled.as_int(), priority.as_int()],
+                            |row| Self::row_to_data(row))?
+                 .for_each(|x| x.map_or((), |topic| topics.push(topic)));
+
+        Ok(topics)
+    }
+
+    fn select_open_by_assigned_member(&self, database: &DatabaseSqlite, assign_member_id: i64)
+                                      -> Result<Vec<TopicData>>
+    {
+        let mut topics = Vec::new();
+        let mut statement =
+            database.connection().prepare("SELECT * FROM topic WHERE status != ?1 AND status \
+                                            != ?2 AND assign_member_id = ?3")?;
+
+        #[rustfmt::skip]
+        statement.query_map([TopicStatus::Done.as_int(), TopicStatus::Canceled.as_int(), assign_member_id],
+                            |row| Self::row_to_data(row))?
+                 .for_each(|x| x.map_or((), |topic| topics.push(topic)));
+
+        Ok(topics)
+    }
+
+    fn select_closed(&self, database: &DatabaseSqlite) -> Result<Vec<TopicData>>
+    {
+        let mut topics = Vec::new();
+        let mut statement =
+            database.connection()
+                    .prepare("SELECT * FROM topic WHERE status = ?1 OR status = ?2")?;
+
+        #[rustfmt::skip]
+        statement.query_map([TopicStatus::Done.as_int(), TopicStatus::Canceled.as_int()], 
+                            |row| { Self::row_to_data(row) })?
+                 .for_each(|x| x.map_or((), |topic| topics.push(topic)));
 
         Ok(topics)
     }

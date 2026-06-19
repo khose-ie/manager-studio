@@ -22,4 +22,12 @@ pub trait TopicRepository<DB: Database>
     fn update(&self, database: &DB, id: i64, data: &TopicData) -> Result<()>;
     fn search(&self, database: &DB, id: i64) -> Result<TopicData>;
     fn select(&self, database: &DB) -> Result<Vec<TopicData>>;
+    fn select_by_assigned_member(&self, database: &DB, assign_member_id: i64)
+                                 -> Result<Vec<TopicData>>;
+    fn select_open(&self, database: &DB) -> Result<Vec<TopicData>>;
+    fn select_open_by_priority(&self, database: &DB, priority: TopicPriority)
+                               -> Result<Vec<TopicData>>;
+    fn select_open_by_assigned_member(&self, database: &DB, assign_member_id: i64)
+                                      -> Result<Vec<TopicData>>;
+    fn select_closed(&self, database: &DB) -> Result<Vec<TopicData>>;
 }

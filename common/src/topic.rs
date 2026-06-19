@@ -7,8 +7,8 @@ pub enum TopicStatus
     Delay,
     Postponed,
     Blocked,
-    Canceled,
     Done,
+    Canceled,
 }
 
 impl TopicStatus
@@ -23,8 +23,8 @@ impl TopicStatus
             Self::Delay => 3,
             Self::Postponed => 4,
             Self::Blocked => 5,
-            Self::Canceled => 6,
-            Self::Done => 7,
+            Self::Done => 6,
+            Self::Canceled => 7,
         }
     }
 
@@ -38,8 +38,8 @@ impl TopicStatus
             Self::Delay => "Delay",
             Self::Postponed => "Postponed",
             Self::Blocked => "Blocked",
-            Self::Canceled => "Canceled",
             Self::Done => "Done",
+            Self::Canceled => "Canceled",
         }
     }
 }
@@ -63,8 +63,8 @@ impl From<i64> for TopicStatus
             3 => Self::Delay,
             4 => Self::Postponed,
             5 => Self::Blocked,
-            6 => Self::Canceled,
-            7 => Self::Done,
+            6 => Self::Done,
+            7 => Self::Canceled,
             _ => Self::default(),
         }
     }

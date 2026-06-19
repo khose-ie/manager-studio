@@ -1,5 +1,6 @@
-use crate::Database;
 use anyhow::Result;
+
+use crate::Database;
 
 pub struct MemberData
 {
@@ -12,17 +13,17 @@ pub struct MemberData
     pub updated_at: i64,
 }
 
-pub trait MemberRepository<DB:Database>
+pub trait MemberRepository<DB: Database>
 {
-    fn insert(&self, database: &DB, name: &str, role: &str) -> Result<()>;
-    fn remove(&self, database: &DB, id: i64) -> Result<()>;
-    fn update(&self, database: &DB, id: i64, data: &MemberData) -> Result<()>;
-    fn search(&self, database: &DB, id: i64) -> Result<MemberData>;
-    fn select(&self, database: &DB) -> Result<Vec<MemberData>>;
-
     fn initialize(&self, database: &DB) -> Result<()>
     {
         self.insert(database, "Me", "PM")?;
         Ok(())
     }
+
+    fn insert(&self, database: &DB, name: &str, role: &str) -> Result<()>;
+    fn remove(&self, database: &DB, id: i64) -> Result<()>;
+    fn update(&self, database: &DB, id: i64, data: &MemberData) -> Result<()>;
+    fn search(&self, database: &DB, id: i64) -> Result<MemberData>;
+    fn select(&self, database: &DB) -> Result<Vec<MemberData>>;
 }

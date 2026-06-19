@@ -1,5 +1,6 @@
-use crate::Database;
 use anyhow::Result;
+
+use crate::Database;
 
 pub struct EntityData
 {
@@ -8,7 +9,7 @@ pub struct EntityData
     pub created_at: i64,
 }
 
-pub trait EntityRepository<DB:Database>
+pub trait EntityRepository<DB: Database>
 {
     fn initialize(&self, database: &DB) -> Result<()>
     {

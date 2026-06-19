@@ -1,5 +1,5 @@
 use anyhow::Result;
-use manager_studio_common::entity::LinkRelation;
+use manager_studio_common::entity::{Entity, LinkRelation};
 
 use crate::Database;
 
@@ -16,9 +16,8 @@ pub struct EntityLinkData
 
 pub trait EntityLinkRepository<DB: Database>
 {
-    fn insert(
-        &self, database: &DB, source_type: i64, source_id: i64, target_type: i64, target_id: i64, relation: LinkRelation,
-    ) -> Result<()>;
+    fn insert(&self, database: &DB, source: Entity, target: Entity, relation: LinkRelation)
+              -> Result<()>;
     fn remove(&self, database: &DB, id: i64) -> Result<()>;
     fn search(&self, database: &DB, id: i64) -> Result<EntityLinkData>;
     fn select(&self, database: &DB) -> Result<Vec<EntityLinkData>>;

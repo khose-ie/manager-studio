@@ -55,22 +55,6 @@ CREATE TABLE IF NOT EXISTS topic (
     FOREIGN KEY(assign_member_id) REFERENCES member(id)
 );
 
-CREATE TABLE IF NOT EXISTS task (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    parent_type INTEGER NOT NULL,  -- see entity(id)
-    parent_id INTEGER NOT NULL,
-    summary TEXT NOT NULL,
-    status INTEGER NOT NULL,
-    assign_member_id INTEGER NOT NULL,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL,
-    FOREIGN KEY(parent_type) REFERENCES entity(id),
-    FOREIGN KEY(assign_member_id) REFERENCES member(id)
-);
-
-CREATE INDEX IF NOT EXISTS idx_task_parent ON task(parent_type, parent_id);
-CREATE INDEX IF NOT EXISTS idx_task_assign_member ON task(assign_member_id);
-
 CREATE TABLE IF NOT EXISTS comment (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     entity_type INTEGER NOT NULL,  -- see entity(id)
@@ -83,6 +67,25 @@ CREATE TABLE IF NOT EXISTS comment (
 );
 
 CREATE INDEX IF NOT EXISTS idx_comment_entity ON comment(entity_type, entity_id);
+
+CREATE TABLE IF NOT EXISTS task (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    entity_type INTEGER NOT NULL,  -- see entity(id)
+    entity_id INTEGER NOT NULL,
+    comment_id INTEGER NOT NULL, -- see comment(id)
+    summary TEXT NOT NULL,
+    status INTEGER NOT NULL,
+    due_date INTEGER NOT NULL,
+    assign_member_id INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    FOREIGN KEY(entity_type) REFERENCES entity(id),
+    FOREIGN KEY(assign_member_id) REFERENCES member(id),
+    FOREIGN KEY(comment_id) REFERENCES comment(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_task_parent ON task(entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS idx_task_assign_member ON task(assign_member_id);
 
 -- CREATE TABLE IF NOT EXISTS entity_relation (
 --     id INTEGER PRIMARY KEY AUTOINCREMENT,
