@@ -84,12 +84,12 @@ CREATE TABLE IF NOT EXISTS comment (
 
 CREATE INDEX IF NOT EXISTS idx_comment_entity ON comment(entity_type, entity_id);
 
-CREATE TABLE IF NOT EXISTS entity_relation (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,         -- duplicate
-    name_reverse TEXT NOT NULL, -- is duplicated by
-    created_at INTEGER NOT NULL
-);
+-- CREATE TABLE IF NOT EXISTS entity_relation (
+--     id INTEGER PRIMARY KEY AUTOINCREMENT,
+--     name TEXT NOT NULL,         -- duplicate
+--     name_reverse TEXT NOT NULL, -- is duplicated by
+--     created_at INTEGER NOT NULL
+-- );
 
 CREATE TABLE IF NOT EXISTS entity_link (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -97,34 +97,34 @@ CREATE TABLE IF NOT EXISTS entity_link (
     source_id INTEGER NOT NULL,
     target_type INTEGER NOT NULL,  -- see entity(id)
     target_id INTEGER NOT NULL,
-    link_type INTEGER,  -- duplicate/relate/causal
+    relation INTEGER NOT NULL,
     created_at INTEGER NOT NULL,
     FOREIGN KEY(source_type) REFERENCES entity(id),
     FOREIGN KEY(target_type) REFERENCES entity(id),
-    FOREIGN KEY(link_type) REFERENCES entity_relation(id)
+    -- FOREIGN KEY(relation) REFERENCES entity_relation(id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_entity_link_source ON entity_link(source_type, source_id);
 CREATE INDEX IF NOT EXISTS idx_entity_link_target ON entity_link(target_type, target_id);
 
-CREATE TABLE IF NOT EXISTS custom_field (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    entity_type TEXT NOT NULL, -- task/topic/risk/feature/issue
-    field_name TEXT NOT NULL,
-    field_type TEXT NOT NULL,  -- text/number/date/enum/url
-    enum_options TEXT,
-    created_at INTEGER NOT NULL
-);
+-- CREATE TABLE IF NOT EXISTS custom_field (
+--     id INTEGER PRIMARY KEY AUTOINCREMENT,
+--     entity_type TEXT NOT NULL, -- task/topic/risk/feature/issue
+--     field_name TEXT NOT NULL,
+--     field_type TEXT NOT NULL,  -- text/number/date/enum/url
+--     enum_options TEXT,
+--     created_at INTEGER NOT NULL
+-- );
 
-CREATE TABLE IF NOT EXISTS custom_field_value (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    field_id INTEGER NOT NULL,
-    entity_id INTEGER NOT NULL,
-    value_text TEXT,
-    value_number REAL,
-    value_date INTEGER,
-    created_at INTEGER NOT NULL,
-    FOREIGN KEY(field_id) REFERENCES custom_field(id)
-);
+-- CREATE TABLE IF NOT EXISTS custom_field_value (
+--     id INTEGER PRIMARY KEY AUTOINCREMENT,
+--     field_id INTEGER NOT NULL,
+--     entity_id INTEGER NOT NULL,
+--     value_text TEXT,
+--     value_number REAL,
+--     value_date INTEGER,
+--     created_at INTEGER NOT NULL,
+--     FOREIGN KEY(field_id) REFERENCES custom_field(id)
+-- );
 
-CREATE INDEX IF NOT EXISTS idx_custom_value_entity ON custom_field_value(field_id, entity_id);
+-- CREATE INDEX IF NOT EXISTS idx_custom_value_entity ON custom_field_value(field_id, entity_id);
