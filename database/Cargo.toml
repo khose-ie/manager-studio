@@ -1,0 +1,8 @@
+[package]
+name = "manager_studio_database"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+manager_studio_common = { path = "../common" }

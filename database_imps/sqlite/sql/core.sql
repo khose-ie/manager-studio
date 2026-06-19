@@ -19,21 +19,22 @@ CREATE TABLE IF NOT EXISTS module (
 -- CORE
 --------------------------------------------------
 
-CREATE TABLE IF NOT EXISTS member_role (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    created_at INTEGER NOT NULL
-);
+-- CREATE TABLE IF NOT EXISTS member_role (
+--     id INTEGER PRIMARY KEY AUTOINCREMENT,
+--     name TEXT NOT NULL,
+--     alias TEXT NOT NULL,
+--     created_at INTEGER NOT NULL
+-- );
 
 CREATE TABLE IF NOT EXISTS member (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
-    role INTEGER NOT NULL,
-    state INTEGER NOT NULL,
-    state_due_date INTEGER,
+    role TEXT NOT NULL,
+    active INTEGER NOT NULL CHECK (active IN (0, 1)),
+    active_due_date INTEGER,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
-    FOREIGN KEY(role) REFERENCES member_role(id)
+    -- FOREIGN KEY(role) REFERENCES member_role(id)
 );
 
 CREATE TABLE IF NOT EXISTS entity (
@@ -47,8 +48,8 @@ CREATE TABLE IF NOT EXISTS topic (
     summary TEXT NOT NULL,
     description TEXT,
     status INTEGER NOT NULL,
-    priority INTEGER,
-    assign_member_id INTEGER,
+    priority INTEGER NOT NULL,
+    assign_member_id INTEGER NOT NULL,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     FOREIGN KEY(assign_member_id) REFERENCES member(id)
@@ -56,11 +57,11 @@ CREATE TABLE IF NOT EXISTS topic (
 
 CREATE TABLE IF NOT EXISTS task (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    parent_type INTEGER NOT NULL,  -- topic/risk/feature/issue
+    parent_type INTEGER NOT NULL,  -- see entity(id)
     parent_id INTEGER NOT NULL,
     summary TEXT NOT NULL,
-    done INTEGER,  -- 0/1 for false/true
-    assign_member_id INTEGER,
+    status INTEGER NOT NULL,
+    assign_member_id INTEGER NOT NULL,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     FOREIGN KEY(parent_type) REFERENCES entity(id),
@@ -72,7 +73,7 @@ CREATE INDEX IF NOT EXISTS idx_task_assign_member ON task(assign_member_id);
 
 CREATE TABLE IF NOT EXISTS comment (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    entity_type INTEGER NOT NULL,  -- topic/risk/feature/issue
+    entity_type INTEGER NOT NULL,  -- see entity(id)
     entity_id INTEGER NOT NULL,
     content TEXT NOT NULL,
     author INTEGER NOT NULL,
@@ -92,9 +93,9 @@ CREATE TABLE IF NOT EXISTS entity_relation (
 
 CREATE TABLE IF NOT EXISTS entity_link (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    source_type INTEGER NOT NULL,  -- topic/risk/feature/issue
+    source_type INTEGER NOT NULL,  -- see entity(id)
     source_id INTEGER NOT NULL,
-    target_type INTEGER NOT NULL,  -- topic/risk/feature/issue
+    target_type INTEGER NOT NULL,  -- see entity(id)
     target_id INTEGER NOT NULL,
     link_type INTEGER,  -- duplicate/relate/causal
     created_at INTEGER NOT NULL,

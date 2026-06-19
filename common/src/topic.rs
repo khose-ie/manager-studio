@@ -1,7 +1,8 @@
-#[derive(Clone, Copy)]
-pub enum TaskStatus
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TopicStatus
 {
-    New,
+    ToDo,
+    PrerequisiteNotReady,
     InProgress,
     Delay,
     Postponed,
@@ -10,19 +11,20 @@ pub enum TaskStatus
     Done,
 }
 
-impl TaskStatus
+impl TopicStatus
 {
     pub fn as_int(&self) -> i64
     {
         match self
         {
-            Self::New => 0,
-            Self::InProgress => 1,
-            Self::Delay => 2,
-            Self::Postponed => 3,
-            Self::Blocked => 4,
-            Self::Canceled => 5,
-            Self::Done => 6,
+            Self::ToDo => 0,
+            Self::PrerequisiteNotReady => 1,
+            Self::InProgress => 2,
+            Self::Delay => 3,
+            Self::Postponed => 4,
+            Self::Blocked => 5,
+            Self::Canceled => 6,
+            Self::Done => 7,
         }
     }
 
@@ -30,7 +32,8 @@ impl TaskStatus
     {
         match self
         {
-            Self::New => "New",
+            Self::ToDo => "To Do",
+            Self::PrerequisiteNotReady => "Prerequisite Not Ready",
             Self::InProgress => "In Progress",
             Self::Delay => "Delay",
             Self::Postponed => "Postponed",
@@ -41,42 +44,43 @@ impl TaskStatus
     }
 }
 
-impl Default for TaskStatus
+impl Default for TopicStatus
 {
     fn default() -> Self
     {
-        Self::New
+        Self::ToDo
     }
 }
-impl From<i64> for TaskStatus
+impl From<i64> for TopicStatus
 {
     fn from(value: i64) -> Self
     {
         match value
         {
-            0 => Self::New,
-            1 => Self::InProgress,
-            2 => Self::Delay,
-            3 => Self::Postponed,
-            4 => Self::Blocked,
-            5 => Self::Canceled,
-            6 => Self::Done,
+            0 => Self::ToDo,
+            1 => Self::PrerequisiteNotReady,
+            2 => Self::InProgress,
+            3 => Self::Delay,
+            4 => Self::Postponed,
+            5 => Self::Blocked,
+            6 => Self::Canceled,
+            7 => Self::Done,
             _ => Self::default(),
         }
     }
 }
 
 #[derive(Clone, Copy)]
-pub enum TaskPriority
+pub enum TopicPriority
 {
     Backlog,
     Low,
     Medium,
     High,
-    Critical,
+    Highest,
 }
 
-impl TaskPriority
+impl TopicPriority
 {
     pub fn as_int(&self) -> i64
     {
@@ -86,7 +90,7 @@ impl TaskPriority
             Self::Low => 1,
             Self::Medium => 2,
             Self::High => 3,
-            Self::Critical => 4,
+            Self::Highest => 4,
         }
     }
 
@@ -98,12 +102,12 @@ impl TaskPriority
             Self::Low => "Low",
             Self::Medium => "Medium",
             Self::High => "High",
-            Self::Critical => "Critical",
+            Self::Highest => "Highest",
         }
     }
 }
 
-impl Default for TaskPriority
+impl Default for TopicPriority
 {
     fn default() -> Self
     {
@@ -111,7 +115,7 @@ impl Default for TaskPriority
     }
 }
 
-impl From<i64> for TaskPriority
+impl From<i64> for TopicPriority
 {
     fn from(value: i64) -> Self
     {
@@ -121,7 +125,7 @@ impl From<i64> for TaskPriority
             1 => Self::Low,
             2 => Self::Medium,
             3 => Self::High,
-            4 => Self::Critical,
+            4 => Self::Highest,
             _ => Self::default(),
         }
     }

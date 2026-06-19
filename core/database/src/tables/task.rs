@@ -1,17 +1,16 @@
 use anyhow::Result;
 use manager_studio_common::data::{TaskPriority, TaskStatus};
-use rusqlite::Row;
 use rusqlite::types::Value;
+use rusqlite::{Row, params, params_from_iter};
 
-use crate::common::{SqlComparation, SqlRelation};
-use crate::samples::{
-    SampleCreateBuilder, SampleData, SamplePatch, SampleQueryBuilder, SampleTable, SampleTemplate,
-    SampleUpdateBuilder,
-};
+use crate::common::SqlComparation;
+use crate::samples::SamplePatch;
+use crate::Database;
 
-pub type TaskSample<'a> = SampleTemplate<TaskTable<'a>>;
+const TASK_TABLE: &str = "task";
+const TASK_COLUMNS: &str = "id, summary, description, status, priority, assign_member_id, created_at, updated_at";
 
-pub struct TaskData
+pub struct TaskRow
 {
     pub id: i64,
     pub summary: String,
@@ -23,11 +22,9 @@ pub struct TaskData
     pub updated_at: i64,
 }
 
-impl SampleData for TaskData
+impl TaskRow
 {
     fn from_row(row: &Row) -> Result<Self>
-    where
-        Self: Sized,
     {
         let status: i64 = row.get(3)?;
         let priority: Option<i64> = row.get(4)?;
@@ -45,12 +42,12 @@ impl SampleData for TaskData
     }
 }
 
-pub struct TaskCreateBuilder
+pub struct TaskCreate
 {
     pub summary: String,
 }
 
-impl TaskCreateBuilder
+impl TaskCreate
 {
     pub fn new(summary: &str) -> Self
     {
@@ -58,100 +55,37 @@ impl TaskCreateBuilder
     }
 }
 
-impl SampleCreateBuilder for TaskCreateBuilder
-{
-    fn crate_sql(&self) -> (&'static str, &'static str, Vec<Value>)
-    {
-        (
-            "summary, status, created_at, updated_at",
-            "?1, ?2, strftime('%s','now'), strftime('%s','now')",
-            vec![Value::Text(self.summary.clone()), Value::Integer(TaskStatus::default().as_int())],
-        )
-    }
-}
-
 #[derive(Default)]
-pub struct TaskUpdateBuilder<'a>
+pub struct TaskPatch
 {
-    pub summary: Option<&'a str>,
-    pub description: SamplePatch<&'a str>,
+    pub summary: Option<String>,
+    pub description: SamplePatch<String>,
     pub status: Option<TaskStatus>,
     pub priority: SamplePatch<TaskPriority>,
     pub assign_member_id: SamplePatch<i64>,
 }
 
-impl<'a> TaskUpdateBuilder<'a>
-{
-    pub fn new() -> Self
-    {
-        Self::default()
-    }
-
-    pub fn set_summary(mut self, summary: &'a str) -> Self
-    {
-        self.summary = Some(summary);
-        self
-    }
-
-    pub fn set_description(mut self, description: Option<&'a str>) -> Self
-    {
-        self.description = match description
-        {
-            Some(description) => SamplePatch::set(description),
-            None => SamplePatch::clear(),
-        };
-        self
-    }
-
-    pub fn set_status(mut self, status: TaskStatus) -> Self
-    {
-        self.status = Some(status);
-        self
-    }
-
-    pub fn set_priority(mut self, priority: Option<TaskPriority>) -> Self
-    {
-        self.priority = match priority
-        {
-            Some(priority) => SamplePatch::set(priority),
-            None => SamplePatch::clear(),
-        };
-        self
-    }
-
-    pub fn set_assign_member_id(mut self, member_id: Option<i64>) -> Self
-    {
-        self.assign_member_id = match member_id
-        {
-            Some(member_id) => SamplePatch::set(member_id),
-            None => SamplePatch::clear(),
-        };
-        self
-    }
-}
-
-impl SampleUpdateBuilder for TaskUpdateBuilder<'_>
+impl TaskPatch
 {
     fn update_sql(&self) -> Option<(String, Vec<Value>)>
     {
         let mut sql = String::new();
         let mut params = Vec::new();
-
         let mut updated = false;
 
-        if let Some(summary) = self.summary
+        if let Some(summary) = &self.summary
         {
             sql.push_str(&format!("summary = ?{}, ", params.len() + 1));
-            params.push(Value::Text(summary.to_string()));
+            params.push(Value::Text(summary.clone()));
             updated = true;
         }
 
-        match self.description
+        match &self.description
         {
             SamplePatch::Set(description) =>
             {
                 sql.push_str(&format!("description = ?{}, ", params.len() + 1));
-                params.push(Value::Text(description.to_string()));
+                params.push(Value::Text(description.clone()));
                 updated = true;
             }
             SamplePatch::Clear =>
@@ -215,107 +149,148 @@ impl SampleUpdateBuilder for TaskUpdateBuilder<'_>
     }
 }
 
-pub enum TaskCondition
+pub struct TaskComparison<T>
 {
-    Status(TaskStatus),
-    Priority(TaskPriority),
-    AssignMember(i64),
-    CreatedAt(i64),
-    UpdatedAt(i64),
+    pub operator: SqlComparation,
+    pub value: T,
 }
 
-pub struct TaskQueryBuilder
+impl<T> TaskComparison<T>
 {
-    conditions: Vec<(SqlRelation, SqlComparation, TaskCondition)>,
-}
-
-impl TaskQueryBuilder
-{
-    pub fn new() -> Self
+    pub fn new(operator: SqlComparation, value: T) -> Self
     {
-        Self { conditions: Vec::new() }
-    }
-
-    pub fn push_condition(
-        mut self, relation: SqlRelation, comparation: SqlComparation, condition: TaskCondition,
-    ) -> Self
-    {
-        let mut relation = relation;
-
-        self.conditions.is_empty().then(|| relation = SqlRelation::First);
-        self.conditions.push((relation, comparation, condition));
-        self
+        Self { operator, value }
     }
 }
 
-impl SampleQueryBuilder for TaskQueryBuilder
+#[derive(Default)]
+pub struct TaskFilter
+{
+    pub status: Option<TaskComparison<TaskStatus>>,
+    pub priority: Option<TaskComparison<TaskPriority>>,
+    pub assign_member_id: Option<TaskComparison<i64>>,
+    pub created_at: Option<TaskComparison<i64>>,
+    pub updated_at: Option<TaskComparison<i64>>,
+}
+
+impl TaskFilter
 {
     fn query_sql(&self) -> (String, Vec<Value>)
     {
-        let mut sql = String::new();
+        let mut clauses = Vec::new();
         let mut params = Vec::new();
 
-        for (relationship, comparation, condition) in &self.conditions
+        if let Some(status) = &self.status
         {
-            sql.push_str(relationship.as_str());
-
-            match condition
-            {
-                TaskCondition::Status(s) =>
-                {
-                    sql.push_str(&format!("status {} ?{} ", comparation.as_str(), params.len() + 1));
-                    params.push(Value::Integer(s.as_int()));
-                }
-                TaskCondition::Priority(p) =>
-                {
-                    sql.push_str(&format!("priority {} ?{} ", comparation.as_str(), params.len() + 1));
-                    params.push(Value::Integer(p.as_int()));
-                }
-                TaskCondition::AssignMember(id) =>
-                {
-                    sql.push_str(&format!("assign_member_id {} ?{} ", comparation.as_str(), params.len() + 1));
-                    params.push(Value::Integer(*id));
-                }
-                TaskCondition::CreatedAt(v) =>
-                {
-                    sql.push_str(&format!("created_at {} ?{} ", comparation.as_str(), params.len() + 1));
-                    params.push(Value::Integer(*v));
-                }
-                TaskCondition::UpdatedAt(v) =>
-                {
-                    sql.push_str(&format!("updated_at {} ?{} ", comparation.as_str(), params.len() + 1));
-                    params.push(Value::Integer(*v));
-                }
-            }
+            clauses.push(format!("status {} ?{}", status.operator.as_str(), params.len() + 1));
+            params.push(Value::Integer(status.value.as_int()));
         }
 
-        (sql, params)
+        if let Some(priority) = &self.priority
+        {
+            clauses.push(format!("priority {} ?{}", priority.operator.as_str(), params.len() + 1));
+            params.push(Value::Integer(priority.value.as_int()));
+        }
+
+        if let Some(assign_member_id) = &self.assign_member_id
+        {
+            clauses.push(format!(
+                "assign_member_id {} ?{}",
+                assign_member_id.operator.as_str(),
+                params.len() + 1
+            ));
+            params.push(Value::Integer(assign_member_id.value));
+        }
+
+        if let Some(created_at) = &self.created_at
+        {
+            clauses.push(format!("created_at {} ?{}", created_at.operator.as_str(), params.len() + 1));
+            params.push(Value::Integer(created_at.value));
+        }
+
+        if let Some(updated_at) = &self.updated_at
+        {
+            clauses.push(format!("updated_at {} ?{}", updated_at.operator.as_str(), params.len() + 1));
+            params.push(Value::Integer(updated_at.value));
+        }
+
+        (clauses.join(" AND "), params)
     }
 }
 
-pub struct TaskTable<'a>
+pub struct TaskRepository;
+
+impl TaskRepository
 {
-    _marker: std::marker::PhantomData<&'a ()>,
-}
-
-impl<'a> SampleTable for TaskTable<'a>
-{
-    type Data = TaskData;
-
-    type CreateBuilder = TaskCreateBuilder;
-
-    type UpdateBuilder = TaskUpdateBuilder<'a>;
-
-    type QueryBuilder = TaskQueryBuilder;
-
-    fn name() -> &'static str
+    pub fn create(database: &Database, create: &TaskCreate) -> Result<i64>
     {
-        "task"
+        let sql = format!(
+            "INSERT INTO {} (summary, status, created_at, updated_at) VALUES (?1, ?2, strftime('%s','now'), strftime('%s','now'))",
+            TASK_TABLE,
+        );
+
+        database.connection().execute(
+            &sql,
+            params![create.summary, TaskStatus::default().as_int()],
+        )?;
+
+        Ok(database.connection().last_insert_rowid())
     }
 
-    fn columns() -> &'static str
+    pub fn find(database: &Database, id: i64) -> Result<Option<TaskRow>>
     {
-        "id, summary, description, status, priority, assign_member_id, created_at, updated_at"
+        let sql = format!("SELECT {} FROM {} WHERE id = ?1", TASK_COLUMNS, TASK_TABLE);
+
+        let mut statements = database.connection().prepare(&sql)?;
+        let mut rows = statements.query(params![id])?;
+
+        rows.next()?.map(TaskRow::from_row).transpose()
+    }
+
+    pub fn update(database: &Database, id: i64, patch: &TaskPatch) -> Result<()>
+    {
+        let Some((update_sql, mut params)) = patch.update_sql() else
+        {
+            return Ok(());
+        };
+
+        params.push(Value::Integer(id));
+
+        let sql = format!("UPDATE {} SET {} WHERE id = ?{}", TASK_TABLE, update_sql, params.len());
+
+        database.connection().execute(&sql, params_from_iter(params.iter()))?;
+        Ok(())
+    }
+
+    pub fn query(database: &Database, filter: &TaskFilter) -> Result<Vec<TaskRow>>
+    {
+        let (where_sql, params) = filter.query_sql();
+        let sql = if where_sql.is_empty()
+        {
+            format!("SELECT {} FROM {}", TASK_COLUMNS, TASK_TABLE)
+        }
+        else
+        {
+            format!("SELECT {} FROM {} WHERE {}", TASK_COLUMNS, TASK_TABLE, where_sql)
+        };
+
+        let mut statements = database.connection().prepare(&sql)?;
+        let mut rows = statements.query(params_from_iter(params.iter()))?;
+        let mut tasks = Vec::new();
+
+        while let Some(row) = rows.next()?
+        {
+            tasks.push(TaskRow::from_row(row)?);
+        }
+
+        Ok(tasks)
+    }
+
+    pub fn remove(database: &Database, id: i64) -> Result<()>
+    {
+        let sql = format!("DELETE FROM {} WHERE id = ?1", TASK_TABLE);
+        database.connection().execute(&sql, params![id])?;
+        Ok(())
     }
 }
 
@@ -326,15 +301,15 @@ mod tests
     use crate::utest::{insert_member, setup_database};
 
     #[test]
-    fn task_sample_supports_create_search_update_query_and_remove()
+    fn task_repository_supports_create_search_update_query_and_remove()
     {
-        let database = setup_database("task_sample");
+        let database = setup_database("task_repository");
         let member_id = insert_member(&database, "Alice");
 
-        let task_id = TaskSample::create(&database, &TaskCreateBuilder::new("Write unit test"))
+        let task_id = TaskRepository::create(&database, &TaskCreate::new("Write unit test"))
             .expect("should create task");
 
-        let created_task = TaskSample::search(&database, task_id)
+        let created_task = TaskRepository::find(&database, task_id)
             .expect("search should succeed")
             .expect("created task should exist");
 
@@ -347,23 +322,24 @@ mod tests
         assert!(created_task.created_at > 0);
         assert_eq!(created_task.created_at, created_task.updated_at);
 
-        TaskSample::update(
+        TaskRepository::update(
             &database,
             task_id,
-            TaskUpdateBuilder::new()
-                .set_summary("Ship task sample tests")
-                .set_description(Some("Cover CRUD operations"))
-                .set_status(TaskStatus::Done)
-                .set_priority(Some(TaskPriority::High))
-                .set_assign_member_id(Some(member_id)),
+            &TaskPatch {
+                summary: Some("Ship task repository tests".to_string()),
+                description: SamplePatch::set("Cover CRUD operations".to_string()),
+                status: Some(TaskStatus::Done),
+                priority: SamplePatch::set(TaskPriority::High),
+                assign_member_id: SamplePatch::set(member_id),
+            },
         )
         .expect("should update task");
 
-        let updated_task = TaskSample::search(&database, task_id)
+        let updated_task = TaskRepository::find(&database, task_id)
             .expect("search after update should succeed")
             .expect("updated task should exist");
 
-        assert_eq!(updated_task.summary, "Ship task sample tests");
+        assert_eq!(updated_task.summary, "Ship task repository tests");
         assert_eq!(updated_task.description.as_deref(), Some("Cover CRUD operations"));
         assert_eq!(updated_task.status.as_int(), TaskStatus::Done.as_int());
         assert_eq!(
@@ -373,36 +349,36 @@ mod tests
         assert_eq!(updated_task.assign_member_id, Some(member_id));
         assert!(updated_task.updated_at >= updated_task.created_at);
 
-        let second_task_id = TaskSample::create(&database, &TaskCreateBuilder::new("Keep backlog item"))
+        let second_task_id = TaskRepository::create(&database, &TaskCreate::new("Keep backlog item"))
             .expect("should create second task");
 
-        TaskSample::update(
+        TaskRepository::update(
             &database,
             second_task_id,
-            TaskUpdateBuilder::new()
-                .set_status(TaskStatus::InProgress)
-                .set_priority(Some(TaskPriority::Low)),
+            &TaskPatch {
+                status: Some(TaskStatus::InProgress),
+                priority: SamplePatch::set(TaskPriority::Low),
+                ..Default::default()
+            },
         )
         .expect("should update second task");
 
-        let queried_tasks = TaskSample::query(
+        let queried_tasks = TaskRepository::query(
             &database,
-            TaskQueryBuilder::new()
-                .push_condition(SqlRelation::And, SqlComparation::Equal, TaskCondition::Status(TaskStatus::Done))
-                .push_condition(
-                    SqlRelation::And,
-                    SqlComparation::Equal,
-                    TaskCondition::Priority(TaskPriority::High),
-                ),
+            &TaskFilter {
+                status: Some(TaskComparison::new(SqlComparation::Equal, TaskStatus::Done)),
+                priority: Some(TaskComparison::new(SqlComparation::Equal, TaskPriority::High)),
+                ..Default::default()
+            },
         )
         .expect("query should succeed");
 
         assert_eq!(queried_tasks.len(), 1);
         assert_eq!(queried_tasks[0].id, task_id);
 
-        TaskSample::remove(&database, task_id).expect("should remove task");
+        TaskRepository::remove(&database, task_id).expect("should remove task");
 
-        let removed_task = TaskSample::search(&database, task_id).expect("search after remove should succeed");
+        let removed_task = TaskRepository::find(&database, task_id).expect("search after remove should succeed");
         assert!(removed_task.is_none());
     }
 }
