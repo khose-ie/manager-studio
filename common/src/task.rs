@@ -1,4 +1,6 @@
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug)]
+#[derive(Clone, Copy)]
+#[derive(PartialEq, Eq)]
 pub enum TaskStatus
 {
     Open,
@@ -31,10 +33,7 @@ impl TaskStatus
 
 impl Default for TaskStatus
 {
-    fn default() -> Self
-    {
-        Self::Open
-    }
+    fn default() -> Self { Self::Open }
 }
 impl From<i64> for TaskStatus
 {

@@ -1,4 +1,6 @@
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Debug)]
+#[derive(Clone, Copy)]
+#[derive(PartialEq, Eq)]
 pub enum TopicStatus
 {
     ToDo,
@@ -70,7 +72,9 @@ impl From<i64> for TopicStatus
     }
 }
 
+#[derive(Debug)]
 #[derive(Clone, Copy)]
+#[derive(PartialEq, Eq)]
 pub enum TopicPriority
 {
     Backlog,

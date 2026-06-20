@@ -2,5 +2,10 @@
     "svelte.enable-ts-plugin": true,
     "rust-analyzer.rustfmt.extraArgs": [
         "+nightly"
+    ],
+    "github.copilot.chat.commitMessageGeneration.instructions": [
+        {
+            "text": "Generate commit messages in English."
+        }
     ]
 }
