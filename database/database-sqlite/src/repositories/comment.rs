@@ -1,6 +1,6 @@
 use anyhow::Result;
-use manager_studio_database::Database;
-use manager_studio_database::repositories::comment::{CommentData, CommentRepository};
+use ontrack_studio_database::Database;
+use ontrack_studio_database::repositories::comment::{CommentData, CommentRepository};
 use rusqlite::{Row, params};
 
 use crate::DatabaseSqlite;

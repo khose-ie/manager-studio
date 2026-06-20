@@ -1,9 +1,8 @@
 use anyhow::Result;
-use manager_studio_common::entity::Entity;
-use manager_studio_common::task::TaskStatus;
+use ontrack_studio_common::entity::Entity;
+use ontrack_studio_common::task::TaskStatus;
 
 use crate::Database;
-use crate::repositories::comment;
 
 pub struct TaskData
 {

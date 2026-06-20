@@ -1,7 +1,7 @@
 use anyhow::Result;
-use manager_studio_common::topic::{TopicPriority, TopicStatus};
-use manager_studio_database::Database;
-use manager_studio_database::repositories::topic::{TopicData, TopicRepository};
+use ontrack_studio_common::topic::{TopicPriority, TopicStatus};
+use ontrack_studio_database::Database;
+use ontrack_studio_database::repositories::topic::{TopicData, TopicRepository};
 use rusqlite::{Row, params};
 
 use crate::DatabaseSqlite;

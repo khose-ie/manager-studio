@@ -1,5 +1,5 @@
 use anyhow::Result;
-use manager_studio_database::{Database, DatabaseCache};
+use ontrack_studio_database::{Database, DatabaseCache};
 use rusqlite::{Connection, OpenFlags};
 
 pub const INIT_SQL: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/sql/core.sql"));

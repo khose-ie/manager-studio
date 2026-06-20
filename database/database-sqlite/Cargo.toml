@@ -1,10 +1,10 @@
 [package]
-name = "manager_studio_database_sqlite"
+name = "ontrack_studio_database_sqlite"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
 anyhow = "1"
 rusqlite = { version = "0.38", features = ["bundled"] }
-manager_studio_common = { path = "../../common" }
-manager_studio_database = { path = "../database" }
+ontrack_studio_common = { path = "../../common" }
+ontrack_studio_database = { path = "../database" }

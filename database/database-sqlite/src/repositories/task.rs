@@ -1,8 +1,8 @@
 use anyhow::Result;
-use manager_studio_common::entity::Entity;
-use manager_studio_common::task::TaskStatus;
-use manager_studio_database::Database;
-use manager_studio_database::repositories::task::{TaskData, TaskRepository};
+use ontrack_studio_common::entity::Entity;
+use ontrack_studio_common::task::TaskStatus;
+use ontrack_studio_database::Database;
+use ontrack_studio_database::repositories::task::{TaskData, TaskRepository};
 use rusqlite::{Row, params};
 
 use crate::DatabaseSqlite;

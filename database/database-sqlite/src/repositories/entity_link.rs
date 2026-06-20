@@ -1,7 +1,7 @@
 use anyhow::Result;
-use manager_studio_common::entity::{Entity, LinkRelation};
-use manager_studio_database::Database;
-use manager_studio_database::repositories::entity_link::{EntityLinkData, EntityLinkRepository};
+use ontrack_studio_common::entity::{Entity, LinkRelation};
+use ontrack_studio_database::Database;
+use ontrack_studio_database::repositories::entity_link::{EntityLinkData, EntityLinkRepository};
 use rusqlite::{Row, params};
 
 use crate::DatabaseSqlite;

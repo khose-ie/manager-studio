@@ -1,6 +1,6 @@
 use anyhow::Result;
-use manager_studio_database::Database;
-use manager_studio_database::repositories::entity::{EntityData, EntityRepository};
+use ontrack_studio_database::Database;
+use ontrack_studio_database::repositories::entity::{EntityData, EntityRepository};
 use rusqlite::{Row, params};
 
 use crate::DatabaseSqlite;

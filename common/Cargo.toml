@@ -1,5 +1,5 @@
 [package]
-name = "manager_studio_common"
+name = "ontrack_studio_common"
 version = "0.1.0"
 edition = "2024"
 

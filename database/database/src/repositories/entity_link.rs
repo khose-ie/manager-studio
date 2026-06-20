@@ -1,5 +1,5 @@
 use anyhow::Result;
-use manager_studio_common::entity::{Entity, LinkRelation};
+use ontrack_studio_common::entity::{Entity, LinkRelation};
 
 use crate::Database;
 

@@ -1,5 +1,5 @@
 use anyhow::Result;
-use manager_studio_common::topic::{TopicPriority, TopicStatus};
+use ontrack_studio_common::topic::{TopicPriority, TopicStatus};
 
 use crate::Database;
 
