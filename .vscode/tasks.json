@@ -5,14 +5,15 @@
   "tasks": [
     {
       "type": "shell",
-      "label": "Tauri: npm dev",
+      "isBackground": true,
+      "label": "webview-svelte:npm-dev",
       "command": "npm run dev",
       "args": [],
       "options": {
-        "cwd": "${workspaceFolder}/views/views-tauri"
+        "cwd": "${workspaceFolder}/view/webview-svelte"
       },
       "group": "build",
-      "detail": "manager-studio@0.1.0 dev & vite dev"
+      "detail": "ontrack-studio dev & vite dev"
     }
   ]
 }

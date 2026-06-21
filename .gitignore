@@ -3,3 +3,6 @@
 
 # RUST build artifacts
 /target
+
+# Temp database files
+*.db

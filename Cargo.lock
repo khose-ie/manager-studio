@@ -4322,6 +4322,11 @@ dependencies = [
 name = "webview-svelte"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
+ "ontrack_studio_common",
+ "ontrack_studio_database",
+ "ontrack_studio_database_sqlite",
+ "rusqlite",
  "serde",
  "serde_json",
  "tauri",
