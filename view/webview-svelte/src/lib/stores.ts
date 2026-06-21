@@ -13,7 +13,6 @@ export type Topic = {
 
 export const topics = writable<Topic[]>([]);
 export const selectedTopic = writable<Topic | null>(null);
-export const sidebarWide = writable<boolean>(true);
 export const topicsMode = writable<'list' | 'kanban'>('list');
 export const detailVisible = writable<boolean>(false);
 export const activeModule = writable<'topics' | 'members' | 'settings'>('topics');
