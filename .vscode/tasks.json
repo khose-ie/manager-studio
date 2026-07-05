@@ -14,6 +14,18 @@
       },
       "group": "build",
       "detail": "ontrack-studio dev & vite dev"
+    },
+    {
+      "type": "shell",
+      "isBackground": true,
+      "label": "webview-leptos:serve",
+      "command": "trunk serve",
+      "args": [],
+      "options": {
+        "cwd": "${workspaceFolder}/view/webview-leptos"
+      },
+      "group": "build",
+      "detail": "ontrack-studio dev & trunk dev"
     }
   ]
 }

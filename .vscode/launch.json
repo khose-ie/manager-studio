@@ -18,6 +18,21 @@
       "cwd": "${workspaceFolder}/view/webview-svelte",
       // task for the `beforeDevCommand` if used, must be configured in `.vscode/tasks.json`
       "preLaunchTask": "webview-svelte:npm-dev"
+    },
+    {
+      "type": "lldb",
+      "request": "launch",
+      "name": "webview-leptos",
+      "cargo": {
+        "args": [
+          "build",
+          "--manifest-path=${workspaceFolder}/view/webview-leptos/src-tauri/Cargo.toml",
+          "--no-default-features"
+        ]
+      },
+      "cwd": "${workspaceFolder}/view/webview-leptos",
+      // task for the `beforeDevCommand` if used, must be configured in `.vscode/tasks.json`
+      "preLaunchTask": "webview-leptos:serve"
     }
   ]
 }
