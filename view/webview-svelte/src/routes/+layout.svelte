@@ -4,4 +4,4 @@
 </script>
 
 <SideMenu/>
-{@render children()}
+<div class="ui left-menu-content">{@render children()}</div>
