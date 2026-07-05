@@ -4,3 +4,4 @@
 // See: https://v2.tauri.app/start/frontend/sveltekit/ for more info
 export const ssr = false;
 import 'modern-semantic-css/dist/modern-semantic.css';
+import '@fortawesome/fontawesome-free/css/all.min.css'

@@ -7,5 +7,6 @@
         {
             "text": "Generate commit messages in English."
         }
-    ]
+    ],
+    "svelte.plugin.svelte.format.config.printWidth": 100
 }
