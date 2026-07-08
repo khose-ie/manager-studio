@@ -57,6 +57,9 @@
 
 <div class="ui left fixed vertical menu">
     <!-- Logo Section -->
+    <!-- This section renders the logo at the top of the side menu.
+         It contains an image element displaying the logo.
+         The logo provides a visual identity for the application. -->
     <div class="item">
         <img class="ui mini image" src="/favicon.png" alt="Logo" />
     </div>
@@ -70,6 +73,10 @@
     </div>
 
     <!-- Menu Items Section -->
+    <!-- This section renders the main menu items in the side menu.
+         Each item is displayed with its icon and label.
+         The active state is determined based on the current pathname.
+         Clicking an item sets it as the active item. -->
     {#each items as item}
         <a
             href={item.route}
@@ -81,12 +88,16 @@
         >
             <span>
                 <i class={item.icon}></i>
-                {item.label}
+                <span class="text">{item.label}</span>
             </span>
         </a>
     {/each}
 
     <!-- Settings Section -->
+    <!-- This section renders the settings item in the side menu.
+         It displays the settings icon and label.
+         The active state is determined based on the current pathname.
+         Clicking the item sets it as the active item. -->
     <a
         href={settingsItem.route}
         class="item"
@@ -97,7 +108,7 @@
     >
         <span>
             <i class="fa-solid fa-gear"></i>
-            {settingsItem.label}
+            <span class="text">{settingsItem.label}</span>
         </span>
     </a>
 </div>
