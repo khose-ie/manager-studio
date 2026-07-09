@@ -1,28 +1,32 @@
 <script>
-    let { icon = "fa-solid fa-circle-chevron-down", text = "Select", search = true } = $props();
-
-    const items = [
-        {
-            text: "To-do",
-            icon: "fa-solid fa-circle-chevron-down",
-            color: "gray",
-        },
-        {
-            text: "Not-Ready",
-            icon: "fa-solid fa-circle-chevron-down",
-            color: "red",
-        },
-        {
-            text: "In-Progress",
-            icon: "fa-solid fa-circle-chevron-down",
-            color: "blue",
-        },
-        {
-            text: "Done",
-            icon: "fa-solid fa-circle-chevron-down",
-            color: "green",
-        },
-    ];
+    let {
+        icon = "fa-solid fa-circle-chevron-down",
+        text = "Select",
+        search = true,
+        useItemIcon = false,
+        items = [
+            {
+                text: "To-do",
+                icon: "fa-solid fa-circle-chevron-down",
+                color: "gray",
+            },
+            {
+                text: "Not-Ready",
+                icon: "fa-solid fa-circle-chevron-down",
+                color: "red",
+            },
+            {
+                text: "In-Progress",
+                icon: "fa-solid fa-circle-chevron-down",
+                color: "blue",
+            },
+            {
+                text: "Done",
+                icon: "fa-solid fa-circle-chevron-down",
+                color: "green",
+            },
+        ],
+    } = $props();
 
     /**
      * @brief Represents the click event state for the selection button.
@@ -95,7 +99,12 @@
      * This state is used to manage the visual representation and behavior of the selection button component.
      */
     // svelte-ignore state_referenced_locally
-    let componentStatus = $state({ buttonText: text, selected: false, selectedItemIndex: 0 });
+    let componentStatus = $state({
+        buttonText: text,
+        searchValue: "",
+        selected: false,
+        selectedItemIndex: 0,
+    });
 
     /**
      * @brief Initializes the status of the component to its initial state.
@@ -103,6 +112,7 @@
      */
     function initializeComponentStatus() {
         componentStatus.buttonText = text;
+        componentStatus.searchValue = "";
         componentStatus.selected = false;
         componentStatus.selectedItemIndex = 0;
     }
@@ -115,6 +125,7 @@
      */
     function updateComponentStatus(index) {
         componentStatus.buttonText = items[index].text;
+        componentStatus.searchValue = "";
         componentStatus.selected = true;
         componentStatus.selectedItemIndex = index;
     }
@@ -162,10 +173,17 @@
     <i class="ui icon {icon}"></i>
     <span class="text">
         {#if componentStatus.selected}
-            <div
-                class="ui small {items[componentStatus.selectedItemIndex]
-                    .color} empty circular label"
-            ></div>
+            {#if useItemIcon}
+                <i
+                    class="{items[componentStatus.selectedItemIndex].icon} circular label"
+                    style="color: {items[componentStatus.selectedItemIndex].color}"
+                ></i>
+            {:else}
+                <div
+                    class="ui small {items[componentStatus.selectedItemIndex]
+                        .color} empty circular label"
+                ></div>
+            {/if}
         {/if}
         {componentStatus.buttonText}
     </span>
@@ -184,7 +202,12 @@
             <!-- svelte-ignore a11y_no_static_element_interactions -->
             <div class="ui left icon input" onclick={() => setClickEventKeepMenuVisable()}>
                 <i class="ui icon fa-solid fa-magnifying-glass"></i>
-                <input type="text" name="search" placeholder="Search..." />
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search..."
+                    bind:value={componentStatus.searchValue}
+                />
             </div>
         {/if}
 
@@ -195,21 +218,31 @@
              The active and selected item is highlighted.
              Clicking an item sets it as the selected item and updates the component status. -->
         {#each items as item, index}
-            <div
-                class="item {componentStatus.selected && componentStatus.selectedItemIndex == index
-                    ? 'active selected'
-                    : ''}"
-                role="button"
-                tabindex="0"
-                onclick={() => {
-                    setClickEventInside();
-                    switchMenuSelection(index);
-                }}
-                onkeydown={(e) => e.key === "Enter" && switchMenuSelection(index)}
-            >
-                <div class="ui {item.color} empty circular label"></div>
-                <span class="text" style="margin-right: 2rem;">{item.text}</span>
-            </div>
+            {#if componentStatus.searchValue === "" || item.text
+                    .toLowerCase()
+                    .includes(componentStatus.searchValue.toLowerCase())}
+                <div
+                    class="item {componentStatus.selected &&
+                    componentStatus.selectedItemIndex == index
+                        ? 'active selected'
+                        : ''}"
+                    role="button"
+                    tabindex="0"
+                    onclick={() => {
+                        setClickEventInside();
+                        switchMenuSelection(index);
+                    }}
+                    onkeydown={(e) => e.key === "Enter" && switchMenuSelection(index)}
+                >
+                    {#if useItemIcon}
+                        <i class="{item.icon} circular label" style="color: {item.color}"></i>
+                    {:else}
+                        <div class="ui {item.color} empty circular label"></div>
+                    {/if}
+
+                    <span class="text" style="margin-right: 2rem;">{item.text}</span>
+                </div>
+            {/if}
         {/each}
     </div>
 </div>
