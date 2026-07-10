@@ -32,15 +32,15 @@
      * @brief Represents the click event state for the selection button.
      * It keeps track of whether a click occurred inside the component and whether the menu should remain visible.
      */
-    let clickEvent = { clickedInside: false, keepMenuVisable: false };
+    let clickEvent = { clickedInside: false, keepMenuVisible: false };
 
     /**
      * @brief Initializes the click event state to its default values.
-     * This function resets the `clickedInside` and `keepMenuVisable` properties to `false`, indicating that no click has occurred inside the component and the menu should not remain visible.
+     * This function resets the `clickedInside` and `keepMenuVisible` properties to `false`, indicating that no click has occurred inside the component and the menu should not remain visible.
      */
     function initializeClickEvent() {
         clickEvent.clickedInside = false;
-        clickEvent.keepMenuVisable = false;
+        clickEvent.keepMenuVisible = false;
     }
 
     /**
@@ -53,44 +53,44 @@
 
     /**
      * @brief Sets the click event state to indicate that a click occurred inside the component and the menu should remain visible.
-     * This function sets both the `clickedInside` and `keepMenuVisable` properties of the `clickEvent` object to `true`, indicating that a click event happened within the component and the menu should stay visible.
+     * This function sets both the `clickedInside` and `keepMenuVisible` properties of the `clickEvent` object to `true`, indicating that a click event happened within the component and the menu should stay visible.
      */
-    function setClickEventKeepMenuVisable() {
+    function setClickEventKeepMenuVisible() {
         clickEvent.clickedInside = true;
-        clickEvent.keepMenuVisable = true;
+        clickEvent.keepMenuVisible = true;
     }
 
     /**
      * @brief Defines the styles for the menu based on its visibility state.
      * The array contains two objects representing the menu being visible or hidden.
-     * Each object has an `isVisable` property indicating the visibility state and a `menu` property containing the corresponding CSS styles.
+     * Each object has an `isVisible` property indicating the visibility state and a `menu` property containing the corresponding CSS styles.
      */
-    const menuVisableStyles = [
-        { isVisable: false, menu: { status: "hidden", display: "none" } },
-        { isVisable: true, menu: { status: "visible", display: "block" } },
+    const menuVisibleStyles = [
+        { isVisible: false, menu: { status: "hidden", display: "none" } },
+        { isVisible: true, menu: { status: "visible", display: "block" } },
     ];
 
     /**
      * @brief Represents the current visibility state of the menu.
-     * It is an index referring to the `menuVisableStyles` array, indicating whether the menu is visible or hidden.
+     * It is an index referring to the `menuVisibleStyles` array, indicating whether the menu is visible or hidden.
      */
-    let menuVisable = $state(0);
+    let menuVisible = $state(0);
 
     /**
      * @brief Toggles the visibility of the menu.
      * If the menu is currently visible, it will be hidden.
      * If the menu is currently hidden, it will be made visible.
      */
-    function switchMenuVisable() {
-        menuVisable = menuVisable == 0 ? 1 : 0;
+    function switchMenuVisible() {
+        menuVisible = menuVisible == 0 ? 1 : 0;
     }
 
     /**
      * @brief Disables the visibility of the menu.
      * This function sets the menu visibility state to hidden, effectively closing the menu if it is currently open.
      */
-    function disableMenuVisable() {
-        menuVisable = 0;
+    function disableMenuVisible() {
+        menuVisible = 0;
     }
 
     /**
@@ -148,24 +148,24 @@
      It also initializes the click event state after each click on the body. -->
 <svelte:body
     onclick={() => {
-        clickEvent.clickedInside == false && disableMenuVisable();
+        clickEvent.clickedInside == false && disableMenuVisible();
         initializeClickEvent();
     }}
 />
 
 <!-- This section handles global keydown events on the window object.
      It listens for the "Escape" key and disables the menu visibility when the key is pressed. -->
-<svelte:window onkeydown={(e) => e.key === "Escape" && disableMenuVisable()} />
+<svelte:window onkeydown={(e) => e.key === "Escape" && disableMenuVisible()} />
 
 <div
-    class="ui small floating labeled icon dropdown button"
+    class="ui tiny floating labeled icon dropdown button"
     role="button"
     tabindex="0"
     onclick={() => {
-        clickEvent.keepMenuVisable == false && switchMenuVisable();
+        clickEvent.keepMenuVisible == false && switchMenuVisible();
         setClickEventInside();
     }}
-    onkeydown={(e) => e.key === "Enter" && switchMenuVisable()}
+    onkeydown={(e) => e.key === "Enter" && switchMenuVisible()}
 >
     <!-- This section renders the button that triggers the dropdown menu.
          It displays the icon and the button text.
@@ -191,8 +191,8 @@
     <!-- This section renders the dropdown menu.
          It contains the menu items and handles their visibility and transition styles. -->
     <div
-        class="menu transition {menuVisableStyles[menuVisable].menu.status}"
-        style="display: {menuVisableStyles[menuVisable].menu.display};"
+        class="menu transition {menuVisibleStyles[menuVisible].menu.status}"
+        style="display: {menuVisibleStyles[menuVisible].menu.display};"
     >
         <!-- This section handles the search functionality within the dropdown menu.
              If the `search` prop is true, it renders a search input field.
@@ -200,7 +200,7 @@
         {#if search}
             <!-- svelte-ignore a11y_click_events_have_key_events -->
             <!-- svelte-ignore a11y_no_static_element_interactions -->
-            <div class="ui left icon input" onclick={() => setClickEventKeepMenuVisable()}>
+            <div class="ui left icon input" onclick={() => setClickEventKeepMenuVisible()}>
                 <i class="ui icon fa-solid fa-magnifying-glass"></i>
                 <input
                     type="text"
