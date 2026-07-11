@@ -1,10 +1,10 @@
 <script>
     import { onMount } from "svelte";
 
+    onMount(() => updateComponent(selected, selectedIndex));
+
     /**
      * @brief Represents the properties of the DropdownButton component.
-     * This object defines the various properties that can be passed to the DropdownButton component, including the button's text, icon, size, color, search functionality, and the items to be displayed in the dropdown menu. These properties allow for customization of the DropdownButton's appearance and behavior, enabling
-     * developers to create a versatile and reusable dropdown button component that can be easily integrated into different parts of the application with varying configurations.
      */
     let {
         text = "Dropdown",
@@ -12,49 +12,84 @@
         size = "",
         color = "",
 
-        // Defined to show a search input in the dropdown menu, allowing users to filter the items based on their input.
-        search = false,
+        // Defined to show a search input in the dropdown menu, allowing users to filter the items
+        // based on their input.
+        searchable = false,
 
-        // Defined to switch the button color to the selected item color when an item is selected, providing a visual indication of the current selection.
-        switchButtonColor = false,
-
-        // Defined to show an icon on the button when an item is selected, using the icon specified in the selected item, enhancing the visual representation of the selection.
+        // Defined to show an icon on the button when an item is selected, using the icon
+        // specified in the selected item, enhancing the visual representation of the selection.
         showIcon = false,
 
-        // Defined to show a mark on the button when an item is selected, using a colored circular label based on the color specified in the selected item, providing an additional visual cue for the selection.
+        // Defined to show a mark on the button when an item is selected, using a colored circular
+        // label based on the color specified in the selected item, providing an additional visual
+        // cue for the selection.
         showMark = false,
 
-        // Defined to show an icon on each item in the dropdown menu, using the icon specified in each item, allowing for a more visually informative dropdown menu.
+        // Defined to switch the button color to the selected item color when an item is selected,
+        // providing a visual indication of the current selection.
+        switchColor = false,
+
+        // Defined to switch the button icon to the selected item icon when an item is selected,
+        // providing a visual indication of the current selection.
+        switchIcon = false,
+
+        // Defined to show an icon on each item in the dropdown menu, using the icon specified in
+        // each item, allowing for a more visually informative dropdown menu.
         showItemIcon = false,
 
-        // Defined to show a mark on each item in the dropdown menu, using a colored circular label based on the color specified in each item, providing an additional visual cue for each item in the dropdown menu.
+        // Defined to show a mark on each item in the dropdown menu, using a colored circular
+        // label based on the color specified in each item, providing an additional visual cue for
+        // each item in the dropdown menu.
         showItemMark = false,
 
-        // Represents the selected state of the dropdown button, indicating whether an item is currently selected or not. This property is used to determine the appearance of the button and the dropdown menu based on the selection state.
-        selected = false,
+        // Represents the selected state of the dropdown button, indicating whether an item is
+        // currently selected or not. This property is used to determine the appearance of the
+        // button and the dropdown menu based on the selection state.
+        selected = $bindable(false),
 
-        // Represents the index of the currently selected item in the dropdown menu. This property is used to track which item is selected and to update the button's appearance accordingly when a selection is made.
-        selectedIndex = 0,
+        // Represents the index of the currently selected item in the dropdown menu. This property
+        // is used to track which item is selected and to update the button's appearance
+        // accordingly when a selection is made.
+        selectedIndex = $bindable(0),
 
-        // Represents the list of items to be displayed in the dropdown menu, where each item is an object containing properties such as `text`, `icon`, and `color`. This property allows for dynamic generation of the dropdown menu based on the provided items, enabling developers to easily customize the options available in the dropdown menu.
+        // Represents the list of items to be displayed in the dropdown menu, where each item is
+        // an object containing properties such as `text`, `icon`, and `color`. This property
+        // allows for dynamic generation of the dropdown menu based on the provided items, enabling
+        // developers to easily customize the options available in the dropdown menu.
         items = [
             { text: "ITEM 1", icon: "", color: "green" },
             { text: "ITEM 2", icon: "", color: "blue" },
         ],
     } = $props();
 
-    /**
-     * @brief The initial state of the component, used for resetting the component to its default state when needed.
-     * This object stores the initial values of the component's properties, allowing for easy reinitialization when the user deselects an item or wants to reset the dropdown button to its original state.
-     */
     // svelte-ignore state_referenced_locally
-    let initial = { text, icon, size, color, selected, selectedIndex };
+    let component = $state({
+        text,
+        icon,
+        color,
+        selected,
+        selectedIndex,
+    });
+
+    $effect(() => updateComponent(selected, selectedIndex));
+
+    /**
+     * @param {boolean} selected
+     * @param {number} selectedIndex
+     */
+    function updateComponent(selected, selectedIndex) {
+        component.text = selected ? items[selectedIndex].text : text;
+        component.icon = selected && switchIcon ? items[selectedIndex].icon : icon;
+        component.color = selected && switchColor ? items[selectedIndex].color : color;
+        component.selected = selected;
+        component.selectedIndex = selectedIndex;
+    }
 
     /**
      * @brief Represents the visibility state of the dropdown menu.
      * This state determines whether the dropdown menu is currently visible or hidden.
      */
-    let menuVisible = $state(false);
+    let status = $state({ menuVisible: false, searchText: "" });
 
     /**
      * @brief Toggles the visibility of the menu.
@@ -62,33 +97,37 @@
      * If the menu is currently hidden, it will be made visible.
      */
     function switchMenuVisible() {
-        menuVisible = menuVisible === false ? true : false;
+        status.menuVisible = status.menuVisible === false ? true : false;
+        status.searchText = "";
     }
 
     /**
      * @brief Disables the visibility of the menu.
-     * This function sets the menu visibility state to hidden, effectively closing the menu if it is currently open.
+     * This function sets the menu visibility state to hidden, effectively closing the menu if it
+     * is currently open.
      */
     function disableMenuVisible() {
-        menuVisible = false;
+        status.menuVisible = false;
+        status.searchText = "";
     }
 
     /**
-     * @brief Represents the search text input by the user in the dropdown menu's search field.
-     * This state is used to filter the items displayed in the dropdown menu based on the user's
-     */
-    let searchText = $state("");
-
-    /**
-     * @brief Represents the click event state for the dropdown menu, tracking whether a click occurred inside the component and whether the menu should remain visible.
-     * This state is used to manage the behavior of the dropdown menu in response to user interactions, ensuring that the menu remains open when appropriate and closes when the user clicks outside of it or presses the Escape key.
+     * @brief Represents the click event state for the dropdown menu, tracking whether a click
+     * occurred inside the component and whether the menu should remain visible.
+     * This state is used to manage the behavior of the dropdown menu in response to user
+     * interactions, ensuring that the menu remains open when appropriate and closes when the user
+     * clicks outside of it or presses the Escape key.
      */
     let clickEvent = { clickedInside: false, keepDropdownVisible: false };
 
     /**
      * @brief Initializes the click event state to its default values.
-     * This function resets the `clickedInside` and `keepDropdownVisible` properties to `false`, indicating that no click has occurred inside the component and the menu should not remain visible.
-     * This function is called after each click on the body to ensure that the dropdown menu behaves correctly in response to user interactions, allowing it to close when the user clicks outside of it or presses the Escape key.
+     * This function resets the `clickedInside` and `keepDropdownVisible` properties to `false`, 
+     * indicating that no click has occurred inside the component and the menu should not remain 
+     * visible.
+     * This function is called after each click on the body to ensure that the dropdown menu 
+     * behaves correctly in response to user interactions, allowing it to close when the user 
+     * clicks outside of it or presses the Escape key.
      */
     function clickEvent_initialize() {
         clickEvent.clickedInside = false;
@@ -97,7 +136,8 @@
 
     /**
      * @brief Sets the click event state to indicate that a click occurred inside the component.
-     * This function sets the `clickedInside` property of the `clickEvent` object to `true`, indicating that a click event happened within the component.
+     * This function sets the `clickedInside` property of the `clickEvent` object to `true`, 
+     * indicating that a click event happened within the component.
      */
     function clickEvent_clickedInside() {
         clickEvent.clickedInside = true;
@@ -105,65 +145,26 @@
 
     /**
      * @brief Sets the click event state to indicate that the dropdown menu should remain visible.
-     * This function sets the `keepDropdownVisible` property of the `clickEvent` object to `true`, indicating that the dropdown menu should stay visible.
+     * This function sets the `keepDropdownVisible` property of the `clickEvent` object to `true`, 
+     * indicating that the dropdown menu should stay visible.
      */
     function clickEvent_keepDropdownVisible() {
         clickEvent.keepDropdownVisible = true;
     }
 
     /**
-     * @brief Initializes the component's state based on the initial values defined in the `initial` object.
-     * This function sets the component's properties such as `text`, `icon`, `size`, `color`, `selected`, and `selectedIndex` to their initial values, allowing the component
-     */
-    function initializeComponent() {
-        text = initial.selected ? items[initial.selectedIndex].text : initial.text;
-        icon = initial.icon;
-        size = initial.size;
-        color =
-            initial.selected && switchButtonColor
-                ? items[initial.selectedIndex].color
-                : initial.color;
-        selected = initial.selected;
-        selectedIndex = initial.selectedIndex;
-        searchText = "";
-    }
-
-    /**
-     * @brief Updates the component's state based on the selected menu item.
-     * This function takes the index of the selected menu item as a parameter and updates the component's properties such as `text`, `icon`, `size`, `color`, `selected`, and `selectedIndex` accordingly. It also resets the search text to an empty string, allowing the dropdown menu to reflect the new selection and return to its default state for future interactions.
-     * @param {number} index - The index of the menu item to select.
-     */
-    function updateComponent(index) {
-        // Update button properties based on the selected menu item.
-        text = items[index].text;
-        icon = initial.icon;
-        size = initial.size;
-        color = switchButtonColor ? items[index].color : initial.color;
-
-        // Update selected state.
-        selected = true;
-        selectedIndex = index;
-
-        // Reset search text.
-        searchText = "";
-    }
-
-    /**
      * @brief Switches the selection of the dropdown menu based on the provided index.
-     * This function checks if the currently selected index is the same as the provided index. If it is, the component is reinitialized to its default state. If it is not, the component
-     * is updated to reflect the new selection based on the provided index. This allows the user to toggle between selecting an item and deselecting it by clicking on the same item again.
+     * This function checks if the currently selected index is the same as the provided index. 
+     * If it is, the component is reinitialized to its default state. If it is not, the component
+     * is updated to reflect the new selection based on the provided index. This allows the user to 
+     * toggle between selecting an item and deselecting it by clicking on the same item again.
      * @param {number} index - The index of the menu item to select.
      */
     function switchSelection(index) {
-        selected && selectedIndex === index ? initializeComponent() : updateComponent(index);
+        component.selected && component.selectedIndex === index
+            ? updateComponent(false, 0)
+            : updateComponent(true, index);
     }
-
-    /**
-     * @brief Lifecycle method that is called when the component is mounted to the DOM.
-     * This function initializes the component's state by calling the `initializeComponent` function, ensuring
-     * that the component is set up with the correct initial values when it is first rendered.
-     */
-    onMount(initializeComponent);
 </script>
 
 <!-- Global events listen. -->
@@ -171,22 +172,22 @@
 <svelte:body
     onclick={() =>
         clickEvent.clickedInside === false
-            ? menuVisible === true && disableMenuVisible()
+            ? status.menuVisible === true && disableMenuVisible()
             : clickEvent_initialize()}
 />
 
 <svelte:window
     onkeydown={(e) => {
-        e.key === "Escape" && menuVisible === true && disableMenuVisible();
+        e.key === "Escape" && status.menuVisible === true && disableMenuVisible();
         e.key === "Enter" && clickEvent.clickedInside === false
-            ? menuVisible === true && disableMenuVisible()
+            ? status.menuVisible === true && disableMenuVisible()
             : clickEvent_initialize();
     }}
 />
 
 <!-- HTML definition of the DropdownButton component. -->
 <div
-    class="ui {size} {color} floating {icon !== '' && 'labeled icon'}  dropdown button"
+    class="ui {size} {component.color} floating {icon !== '' && 'labeled icon'}  dropdown button"
     role="button"
     tabindex="0"
     onclick={(e) => {
@@ -200,23 +201,25 @@
 >
     <!-- Shows an icon if the `icon` prop is provided. -->
     {#if icon !== ""}
-        <i class="ui icon {icon}"></i>
+        <i class="ui icon {component.icon}"></i>
     {/if}
 
     <!-- Shows the button text and an optional mark or icon based on the `selected`, `showIcon`, 
             and `showMark` props. -->
     <span class="text">
-        {#if selected}
+        {#if component.selected}
             {#if showIcon}
                 <i
-                    class="{items[selectedIndex].icon} circular label"
-                    style="color: {items[selectedIndex].color}"
+                    class="{items[component.selectedIndex].icon} circular label"
+                    style="color: {items[component.selectedIndex].color}"
                 ></i>
             {:else if showMark}
-                <div class="ui small {items[selectedIndex].color} empty circular label"></div>
+                <div
+                    class="ui small {items[component.selectedIndex].color} empty circular label"
+                ></div>
             {/if}
         {/if}
-        {text}
+        {component.text}
     </span>
 
     <!-- Dropdown menu definition. -->
@@ -225,18 +228,23 @@
             event, if any child component want to close the menu, they shall do this in it's own 
             event handler like onclick, onkeydown. -->
     <div
-        class="menu transition {menuVisible ? 'visible' : 'hidden'}"
-        style="display: {menuVisible ? 'block' : 'none'};"
+        class="menu transition {status.menuVisible ? 'visible' : 'hidden'}"
+        style="display: {status.menuVisible ? 'block' : 'none'};"
         role="button"
         tabindex="0"
         onclick={() => clickEvent_keepDropdownVisible()}
         onkeydown={(e) => clickEvent_keepDropdownVisible()}
     >
-        <!-- Shows a search input if the `search` prop is true. -->
-        {#if search}
+        <!-- Shows a search input if the `searchable` prop is true. -->
+        {#if searchable}
             <div class="ui left icon input">
                 <i class="ui icon fa-solid fa-magnifying-glass"></i>
-                <input type="text" name="search" placeholder="Search..." bind:value={searchText} />
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search..."
+                    bind:value={status.searchText}
+                />
             </div>
 
             <div class="divider"></div>
@@ -244,9 +252,13 @@
 
         <!-- Iterates over the items and displays each one in the dropdown menu. -->
         {#each items as item, index}
-            {#if searchText === "" || item.text.toLowerCase().includes(searchText.toLowerCase())}
+            {#if status.searchText === "" || item.text
+                    .toLowerCase()
+                    .includes(status.searchText.toLowerCase())}
                 <div
-                    class="item {selected && selectedIndex == index ? 'active selected' : ''}"
+                    class="item {component.selected && component.selectedIndex == index
+                        ? 'active selected'
+                        : ''}"
                     role="button"
                     tabindex="0"
                     onclick={() => (switchSelection(index), disableMenuVisible())}
