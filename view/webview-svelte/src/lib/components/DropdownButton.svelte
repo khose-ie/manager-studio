@@ -1,9 +1,14 @@
 <script>
     let {
-        icon = "fa-solid fa-circle-chevron-down",
         text = "Select",
-        search = true,
+        icon = "fa-solid fa-circle-chevron-down",
+        color = "",
+        size = "tiny",
+        useSearch = false,
+        useIcon = false,
+        useColorSwitch = false,
         useItemIcon = false,
+        useItemMark = false,
         items = [
             {
                 text: "To-do",
@@ -26,6 +31,8 @@
                 color: "green",
             },
         ],
+        selected = false,
+        selectedIndex = 0,
     } = $props();
 
     /**
@@ -100,10 +107,11 @@
      */
     // svelte-ignore state_referenced_locally
     let componentStatus = $state({
-        buttonText: text,
+        buttonText: selected ? items[selectedIndex].text : text,
+        buttonColor: useColorSwitch ? (selected ? items[selectedIndex].color : color) : color,
         searchValue: "",
-        selected: false,
-        selectedItemIndex: 0,
+        selected: selected,
+        selectedItemIndex: selectedIndex,
     });
 
     /**
@@ -111,10 +119,11 @@
      * This function restores the button text, selected state, and selected item index to their initial values.
      */
     function initializeComponentStatus() {
-        componentStatus.buttonText = text;
+        componentStatus.buttonText = selected ? items[selectedIndex].text : text;
+        componentStatus.buttonColor = useColorSwitch ? (selected ? items[selectedIndex].color : color) : color;
         componentStatus.searchValue = "";
-        componentStatus.selected = false;
-        componentStatus.selectedItemIndex = 0;
+        componentStatus.selected = selected;
+        componentStatus.selectedItemIndex = selectedIndex;
     }
 
     /**
@@ -125,6 +134,7 @@
      */
     function updateComponentStatus(index) {
         componentStatus.buttonText = items[index].text;
+        componentStatus.buttonColor = useColorSwitch ? items[index].color : color;
         componentStatus.searchValue = "";
         componentStatus.selected = true;
         componentStatus.selectedItemIndex = index;
@@ -158,10 +168,11 @@
 <svelte:window onkeydown={(e) => e.key === "Escape" && disableMenuVisible()} />
 
 <div
-    class="ui tiny floating labeled icon dropdown button"
+    class="ui {size} {componentStatus.buttonColor} floating
+            {useIcon === true ? 'labeled icon' : ''} selection dropdown"
     role="button"
     tabindex="0"
-    onclick={() => {
+    onclick={(e) => {
         clickEvent.keepMenuVisible == false && switchMenuVisible();
         setClickEventInside();
     }}
@@ -170,7 +181,10 @@
     <!-- This section renders the button that triggers the dropdown menu.
          It displays the icon and the button text.
          If an item is selected, it shows a circular label indicating the selection. -->
-    <i class="ui icon {icon}"></i>
+    {#if useIcon === true}
+        <i class="ui icon {icon}"></i>
+    {/if}
+
     <span class="text">
         {#if componentStatus.selected}
             {#if useItemIcon}
@@ -178,7 +192,7 @@
                     class="{items[componentStatus.selectedItemIndex].icon} circular label"
                     style="color: {items[componentStatus.selectedItemIndex].color}"
                 ></i>
-            {:else}
+            {:else if useItemMark && !useColorSwitch}
                 <div
                     class="ui small {items[componentStatus.selectedItemIndex]
                         .color} empty circular label"
@@ -197,16 +211,15 @@
         <!-- This section handles the search functionality within the dropdown menu.
              If the `search` prop is true, it renders a search input field.
              Clicking inside the search input sets the click event state to keep the menu visible. -->
-        {#if search}
-            <!-- svelte-ignore a11y_click_events_have_key_events -->
-            <!-- svelte-ignore a11y_no_static_element_interactions -->
-            <div class="ui left icon input" onclick={() => setClickEventKeepMenuVisible()}>
+        {#if useSearch}
+            <div class="ui left icon input">
                 <i class="ui icon fa-solid fa-magnifying-glass"></i>
                 <input
                     type="text"
                     name="search"
                     placeholder="Search..."
                     bind:value={componentStatus.searchValue}
+                    onclick={() => setClickEventKeepMenuVisible()}
                 />
             </div>
         {/if}
@@ -236,7 +249,7 @@
                 >
                     {#if useItemIcon}
                         <i class="{item.icon} circular label" style="color: {item.color}"></i>
-                    {:else}
+                    {:else if useItemMark}
                         <div class="ui {item.color} empty circular label"></div>
                     {/if}
 
