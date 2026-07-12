@@ -198,7 +198,7 @@
         class="menu transition {status.menuVisible ? 'visible' : 'hidden'}"
         style="display: {status.menuVisible ? 'block' : 'none'};"
         role="button"
-        tabindex="0"
+        tabindex="-1"
         onclick={() => clickEvent.setSkipReaction(true)}
         onkeydown={(e) => clickEvent.setSkipReaction(true)}
     >

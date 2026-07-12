@@ -24,6 +24,10 @@
 
         // Defined to enable a search functionality within the dropdown menu, allowing users to
         // quickly filter and find specific items in the dropdown list by typing keywords.
+        fluidable = false,
+
+        // Defined to enable a search functionality within the dropdown menu, allowing users to
+        // quickly filter and find specific items in the dropdown list by typing keywords.
         searchable = false,
 
         // Defined to show an icon on each item in the dropdown menu, using the icon specified in
@@ -66,20 +70,25 @@
                 image: "https://fomantic-ui.com/images/avatar/small/elliot.jpg",
             },
         ],
-
-        fluidable = false,
     } = $props();
 
+    /**
+     * @brief Represents the state of the dropdown component, including the displayed text, selected 
+     * state, and selected index.
+     * This state object is used to manage the internal state of the dropdown component, allowing for 
+     * reactive updates to the component's appearance and behavior based on user interactions and 
+     * changes to the selected state and index.
+     */
     // svelte-ignore state_referenced_locally
-    let component = $state({
-        text,
-        selected,
-        selectedIndex,
-    });
-
+    let component = $state({ text, selected, selectedIndex });
     $effect(() => updateComponent(selected, selectedIndex));
 
     /**
+     * @brief Updates the state of the dropdown component based on the selected state and index.
+     * This function is responsible for updating the component's state, including the displayed text,
+     * selected state, and selected index, based on the provided parameters. It is called whenever
+     * the selected state or index changes, ensuring that the component's appearance and behavior are
+     * consistent with the current selection.
      * @param {boolean} selected
      * @param {number} selectedIndex
      */
@@ -150,7 +159,7 @@
 
 <!-- HTML definition for the dropdown component. -->
 <div
-    class="ui {fluidable ? 'fluid' : size} multiple {searchable ? 'search' : ''} selection dropdown"
+    class="ui {fluidable ? 'fluid' : size} {searchable ? 'search' : ''} selection dropdown"
     style="transform: none;"
     role="button"
     tabindex="0"
@@ -197,7 +206,7 @@
             {items[component.selectedIndex].text}
         </div>
     {:else}
-        <div class="default text">"Search..."</div>
+        <div class="text">{text}</div>
     {/if}
 
     <!-- Dropdown menu definition. -->
@@ -209,7 +218,7 @@
         class="menu transition {status.menuVisible ? 'visible' : 'hidden'}"
         style="display: {status.menuVisible ? 'block' : 'none'};"
         role="button"
-        tabindex="0"
+        tabindex="-1"
         onclick={() => clickEvent.setSkipReaction(true)}
         onkeydown={(e) => clickEvent.setSkipReaction(true)}
     >
