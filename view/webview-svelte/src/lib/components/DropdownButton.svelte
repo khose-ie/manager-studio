@@ -1,7 +1,14 @@
 <script>
     import { onMount } from "svelte";
+    import { ClickEvent } from "$lib/events/clickEvent.js";
 
     onMount(() => updateComponent(selected, selectedIndex));
+
+    /**
+     * @brief Represents the click event state for the dropdown menu, tracking whether a click occurred
+     * inside the component and whether the menu should remain visible.
+     */
+    let clickEvent = new ClickEvent();
 
     /**
      * @brief Represents the properties of the DropdownButton component.
@@ -62,18 +69,20 @@
         ],
     } = $props();
 
+    /**
+     * @brief Represents the state of the DropdownButton component, including properties such as
+     * `text`, `icon`, `color`, `selected`, and `selectedIndex`. This state is used to manage the
+     * current appearance and behavior of the dropdown button based on the selected item and other
+     * properties.
+     */
     // svelte-ignore state_referenced_locally
-    let component = $state({
-        text,
-        icon,
-        color,
-        selected,
-        selectedIndex,
-    });
-
+    let component = $state({ text, icon, color, selected, selectedIndex });
     $effect(() => updateComponent(selected, selectedIndex));
 
     /**
+     * @brief Updates the state of the DropdownButton component based on the selected state and
+     * selected index. This function is responsible for updating the button's text, icon, color,
+     * and selection state based on the currently selected item in the dropdown menu.
      * @param {boolean} selected
      * @param {number} selectedIndex
      */
@@ -112,51 +121,10 @@
     }
 
     /**
-     * @brief Represents the click event state for the dropdown menu, tracking whether a click
-     * occurred inside the component and whether the menu should remain visible.
-     * This state is used to manage the behavior of the dropdown menu in response to user
-     * interactions, ensuring that the menu remains open when appropriate and closes when the user
-     * clicks outside of it or presses the Escape key.
-     */
-    let clickEvent = { clickedInside: false, keepDropdownVisible: false };
-
-    /**
-     * @brief Initializes the click event state to its default values.
-     * This function resets the `clickedInside` and `keepDropdownVisible` properties to `false`, 
-     * indicating that no click has occurred inside the component and the menu should not remain 
-     * visible.
-     * This function is called after each click on the body to ensure that the dropdown menu 
-     * behaves correctly in response to user interactions, allowing it to close when the user 
-     * clicks outside of it or presses the Escape key.
-     */
-    function clickEvent_initialize() {
-        clickEvent.clickedInside = false;
-        clickEvent.keepDropdownVisible = false;
-    }
-
-    /**
-     * @brief Sets the click event state to indicate that a click occurred inside the component.
-     * This function sets the `clickedInside` property of the `clickEvent` object to `true`, 
-     * indicating that a click event happened within the component.
-     */
-    function clickEvent_clickedInside() {
-        clickEvent.clickedInside = true;
-    }
-
-    /**
-     * @brief Sets the click event state to indicate that the dropdown menu should remain visible.
-     * This function sets the `keepDropdownVisible` property of the `clickEvent` object to `true`, 
-     * indicating that the dropdown menu should stay visible.
-     */
-    function clickEvent_keepDropdownVisible() {
-        clickEvent.keepDropdownVisible = true;
-    }
-
-    /**
      * @brief Switches the selection of the dropdown menu based on the provided index.
-     * This function checks if the currently selected index is the same as the provided index. 
+     * This function checks if the currently selected index is the same as the provided index.
      * If it is, the component is reinitialized to its default state. If it is not, the component
-     * is updated to reflect the new selection based on the provided index. This allows the user to 
+     * is updated to reflect the new selection based on the provided index. This allows the user to
      * toggle between selecting an item and deselecting it by clicking on the same item again.
      * @param {number} index - The index of the menu item to select.
      */
@@ -171,17 +139,17 @@
 
 <svelte:body
     onclick={() =>
-        clickEvent.clickedInside === false
+        clickEvent.clickedInside() === false
             ? status.menuVisible === true && disableMenuVisible()
-            : clickEvent_initialize()}
+            : clickEvent.initialize()}
 />
 
 <svelte:window
     onkeydown={(e) => {
         e.key === "Escape" && status.menuVisible === true && disableMenuVisible();
-        e.key === "Enter" && clickEvent.clickedInside === false
+        e.key === "Enter" && clickEvent.clickedInside() === false
             ? status.menuVisible === true && disableMenuVisible()
-            : clickEvent_initialize();
+            : clickEvent.initialize();
     }}
 />
 
@@ -191,13 +159,12 @@
     role="button"
     tabindex="0"
     onclick={(e) => {
-        clickEvent_clickedInside();
-        clickEvent.keepDropdownVisible == false && switchMenuVisible();
+        clickEvent.setClickedInside();
+        clickEvent.skipReaction() === false && switchMenuVisible();
     }}
     onkeydown={(e) =>
         e.key === "Enter" &&
-        (clickEvent_clickedInside(),
-        clickEvent.keepDropdownVisible == false && switchMenuVisible())}
+        (clickEvent.setClickedInside(), clickEvent.skipReaction() === false && switchMenuVisible())}
 >
     <!-- Shows an icon if the `icon` prop is provided. -->
     {#if icon !== ""}
@@ -232,8 +199,8 @@
         style="display: {status.menuVisible ? 'block' : 'none'};"
         role="button"
         tabindex="0"
-        onclick={() => clickEvent_keepDropdownVisible()}
-        onkeydown={(e) => clickEvent_keepDropdownVisible()}
+        onclick={() => clickEvent.setSkipReaction(true)}
+        onkeydown={(e) => clickEvent.setSkipReaction(true)}
     >
         <!-- Shows a search input if the `searchable` prop is true. -->
         {#if searchable}

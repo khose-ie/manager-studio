@@ -1,13 +1,24 @@
 <script>
+    import { ClickEvent } from "../events/clickEvent.js";
+
+    /**
+     * @brief Manages click events to determine whether a click occurred inside the dropdown component.
+     * This class encapsulates the logic for tracking click events and determining whether a click
+     * occurred inside the dropdown component. It provides methods to set the click state and to check
+     * whether a click occurred inside the component, allowing for more precise control over the
+     * dropdown menu's visibility based on user interactions.
+     */
+    let clickEvent = new ClickEvent();
+
     let {
         // Represents the default text to be displayed on the dropdown button when no item is selected.
         // This property allows developers to customize the placeholder text shown on the button, providing
         // a clear indication to users that they need to make a selection from the dropdown menu.
         text = "Select...",
 
-        // Represents the size of the dropdown button, which can be set to predefined values such 
-        // as "small", "medium", or "large". This property allows developers to adjust the visual 
-        // appearance of the dropdown button to better fit the design of their application and improve 
+        // Represents the size of the dropdown button, which can be set to predefined values such
+        // as "small", "medium", or "large". This property allows developers to adjust the visual
+        // appearance of the dropdown button to better fit the design of their application and improve
         // user experience.
         size = "",
 
@@ -105,47 +116,6 @@
     }
 
     /**
-     * @brief Represents the click event state for the dropdown menu, tracking whether a click
-     * occurred inside the component and whether the menu should remain visible.
-     * This state is used to manage the behavior of the dropdown menu in response to user
-     * interactions, ensuring that the menu remains open when appropriate and closes when the user
-     * clicks outside of it or presses the Escape key.
-     */
-    let clickEvent = { clickedInside: false, keepDropdownVisible: false };
-
-    /**
-     * @brief Initializes the click event state to its default values.
-     * This function resets the `clickedInside` and `keepDropdownVisible` properties to `false`,
-     * indicating that no click has occurred inside the component and the menu should not remain
-     * visible.
-     * This function is called after each click on the body to ensure that the dropdown menu
-     * behaves correctly in response to user interactions, allowing it to close when the user
-     * clicks outside of it or presses the Escape key.
-     */
-    function clickEvent_initialize() {
-        clickEvent.clickedInside = false;
-        clickEvent.keepDropdownVisible = false;
-    }
-
-    /**
-     * @brief Sets the click event state to indicate that a click occurred inside the component.
-     * This function sets the `clickedInside` property of the `clickEvent` object to `true`,
-     * indicating that a click event happened within the component.
-     */
-    function clickEvent_clickedInside() {
-        clickEvent.clickedInside = true;
-    }
-
-    /**
-     * @brief Sets the click event state to indicate that the dropdown menu should remain visible.
-     * This function sets the `keepDropdownVisible` property of the `clickEvent` object to `true`,
-     * indicating that the dropdown menu should stay visible.
-     */
-    function clickEvent_keepDropdownVisible() {
-        clickEvent.keepDropdownVisible = true;
-    }
-
-    /**
      * @brief Switches the selection of the dropdown menu based on the provided index.
      * This function checks if the currently selected index is the same as the provided index.
      * If it is, the component is reinitialized to its default state. If it is not, the component
@@ -164,38 +134,37 @@
 
 <svelte:body
     onclick={() =>
-        clickEvent.clickedInside === false
+        clickEvent.clickedInside() === false
             ? status.menuVisible === true && disableMenuVisible()
-            : clickEvent_initialize()}
+            : clickEvent.initialize()}
 />
 
 <svelte:window
     onkeydown={(e) => {
         e.key === "Escape" && status.menuVisible === true && disableMenuVisible();
-        e.key === "Enter" && clickEvent.clickedInside === false
+        e.key === "Enter" && clickEvent.clickedInside() === false
             ? status.menuVisible === true && disableMenuVisible()
-            : clickEvent_initialize();
+            : clickEvent.initialize();
     }}
 />
 
 <!-- HTML definition for the dropdown component. -->
 <div
-    class="ui {fluidable ? 'fluid' : size} {searchable ? 'search' : ''} selection dropdown"
+    class="ui {fluidable ? 'fluid' : size} multiple {searchable ? 'search' : ''} selection dropdown"
     style="transform: none;"
     role="button"
     tabindex="0"
     onclick={(e) => {
-        clickEvent_clickedInside();
-        clickEvent.keepDropdownVisible == false && switchMenuVisible();
+        clickEvent.setClickedInside();
+        clickEvent.skipReaction() === false && switchMenuVisible();
     }}
     onkeydown={(e) =>
         e.key === "Enter" &&
-        (clickEvent_clickedInside(),
-        clickEvent.keepDropdownVisible == false && switchMenuVisible())}
+        (clickEvent.setClickedInside(), clickEvent.skipReaction() === false && switchMenuVisible())}
 >
     <input type="hidden" name="user" />
     <i class="dropdown icon"></i>
- 
+
     <!-- The search input is conditionally rendered based on the `searchable` prop  -->
     {#if searchable && status.menuVisible}
         <input
@@ -205,7 +174,7 @@
             type="text"
             placeholder={component.selected ? items[component.selectedIndex].text : "Search..."}
             bind:value={status.searchText}
-            onclick={(e) => clickEvent_keepDropdownVisible()}
+            onclick={(e) => clickEvent.setSkipReaction(true)}
         />
     {:else if component.selected}
         <div class="text">
@@ -241,8 +210,8 @@
         style="display: {status.menuVisible ? 'block' : 'none'};"
         role="button"
         tabindex="0"
-        onclick={() => clickEvent_keepDropdownVisible()}
-        onkeydown={(e) => clickEvent_keepDropdownVisible()}
+        onclick={() => clickEvent.setSkipReaction(true)}
+        onkeydown={(e) => clickEvent.setSkipReaction(true)}
     >
         {#each items as item, index}
             {#if status.searchText === "" || item.text
