@@ -347,7 +347,7 @@
                       : ""}
             >
                 <td>{data.id}</td>
-                <td><a class="ui text" href="/topics/{data.id}">{data.summary}</a></td>
+                <td><a class="ui text" href="/topics/{data.id}" data-sveltekit-noscroll>{data.summary}</a></td>
                 <td>{data.status}</td>
                 <td>{data.priority}</td>
                 <td>{data.assignee}</td>

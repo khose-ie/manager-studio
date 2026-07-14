@@ -4,5 +4,5 @@
 	let { children } = $props();
 </script>
 
-<!-- <TopicSpace/> -->
-<!-- {@render children()} -->
+<TopicSpace/>
+{@render children()}

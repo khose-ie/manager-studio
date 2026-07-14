@@ -4,5 +4,5 @@ export const scroll = false;
 </script>
 
 <div>
-    <!-- <Topic/> -->
+    <Topic/>
 </div>
