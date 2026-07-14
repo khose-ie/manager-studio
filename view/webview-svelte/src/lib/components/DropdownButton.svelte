@@ -14,14 +14,22 @@
      * @brief Represents the properties of the DropdownButton component.
      */
     let {
-        text = "Dropdown",
+        text = "",
         icon = "",
         size = "",
         color = "",
 
+        // Defined to enable a search functionality within the dropdown menu, allowing users to
+        // quickly filter and find specific items in the dropdown list by typing keywords.
+        fluidable = false,
+
         // Defined to show a search input in the dropdown menu, allowing users to filter the items
         // based on their input.
         searchable = false,
+
+        // Defined to allow the currently selected item to be deselected by clicking on it again,
+        // providing a way for users to clear their selection if needed.
+        cancelable = false,
 
         // Defined to show an icon on the button when an item is selected, using the icon
         // specified in the selected item, enhancing the visual representation of the selection.
@@ -155,7 +163,8 @@
 
 <!-- HTML definition of the DropdownButton component. -->
 <div
-    class="ui {size} {component.color} floating {icon !== '' && 'labeled icon'}  dropdown button"
+    class="ui {fluidable ? 'fluid' : size} {component.color} floating {icon !== '' &&
+        'labeled icon'}  dropdown button"
     role="button"
     tabindex="0"
     onclick={(e) => {
@@ -228,9 +237,13 @@
                         : ''}"
                     role="button"
                     tabindex="0"
-                    onclick={() => (switchSelection(index), disableMenuVisible())}
+                    onclick={() =>
+                        (index !== component.selectedIndex || cancelable) &&
+                        (switchSelection(index), disableMenuVisible())}
                     onkeydown={(e) =>
-                        e.key === "Enter" && (switchSelection(index), disableMenuVisible())}
+                        e.key === "Enter" &&
+                        (index !== component.selectedIndex || cancelable) &&
+                        (switchSelection(index), disableMenuVisible())}
                 >
                     {#if showItemIcon}
                         <i class="{item.icon} circular label" style="color: {item.color}"></i>

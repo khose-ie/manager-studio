@@ -17,8 +17,8 @@
         // user experience.
         size = "",
 
-        // Represents the color of the dropdown button, which can be set to predefined color names 
-        // such as "red", "blue", "green", etc. 
+        // Represents the color of the dropdown button, which can be set to predefined color names
+        // such as "red", "blue", "green", etc.
         color = "",
 
         // Defined to enable a search functionality within the dropdown menu, allowing users to
@@ -82,8 +82,8 @@
             },
         ],
 
-        // Represents the list of currently selected items in the dropdown menu, which is derived 
-        // from the `items` property by filtering for items that have their `selected` property 
+        // Represents the list of currently selected items in the dropdown menu, which is derived
+        // from the `items` property by filtering for items that have their `selected` property
         // set to `true`.
         selectedItems = $bindable(items.filter((item) => item.selected)),
     } = $props();
@@ -113,13 +113,13 @@
     }
 
     /**
-     * @brief Searches for the index of an item in the `items` array based on the provided search 
-     * text. This function iterates through the `items` array and returns the index of the first 
+     * @brief Searches for the index of an item in the `items` array based on the provided search
+     * text. This function iterates through the `items` array and returns the index of the first
      * item whose `text` property includes the provided search text.
      * @param {any} searchText
      */
     function searchItemIndex(searchText) {
-        return items.findIndex((item) => item.text.includes(searchText) );
+        return items.findIndex((item) => item.text.includes(searchText));
     }
 
     /**
@@ -128,7 +128,9 @@
      * @param {any} searchText
      */
     function searchSelectedItemIndex(searchText) {
-        return selectedItems.findIndex((/** @type {{ text: string | any[]; }} */ item) => item.text.includes(searchText) );
+        return selectedItems.findIndex((/** @type {{ text: string | any[]; }} */ item) =>
+            item.text.includes(searchText),
+        );
     }
 
     /**
@@ -209,7 +211,10 @@
     <!-- If there are some selected items, they will be displayed as labels on this. -->
     {#each selectedItems as item}
         <!-- svelte-ignore a11y_missing_attribute -->
-        <span class="ui {switchColor ? item.color : color} {showImage ? 'image' : ''} label transition visible" style="display: inline-block !important;">
+        <span
+            class="ui {switchColor ? item.color : color} {showImage ? 'image' : ''} label"
+            style="display: inline-block !important; font-size: 0.83em; padding: 0.58em 0.83em;"
+        >
             {#if showIcon}
                 <i class="{item.icon} circular label" style="color: {item.color}"></i>
             {/if}
@@ -220,9 +225,14 @@
                 <img class="ui mini avatar image" src={item.image} alt="avatar" />
             {/if}
             <span class="text" style="padding-left: 0.25rem;">{item.text}</span>
-            <!-- svelte-ignore a11y_click_events_have_key_events -->
-            <!-- svelte-ignore a11y_no_static_element_interactions -->
-            <i class="delete icon" onclick={() => switchItemSelection(searchItemIndex(item.text))}></i>
+            {#if status.menuVisible}
+                <!-- svelte-ignore a11y_click_events_have_key_events -->
+                <!-- svelte-ignore a11y_no_static_element_interactions -->
+                <i
+                    class="delete icon"
+                    onclick={() => switchItemSelection(searchItemIndex(item.text))}
+                ></i>
+            {/if}
         </span>
     {/each}
 
@@ -257,7 +267,9 @@
                     .toLowerCase()
                     .includes(status.searchText.toLowerCase())}
                 <div
-                    class="item {searchSelectedItemIndex(item.text) !== -1 ? 'active selected' : ''}"
+                    class="item {searchSelectedItemIndex(item.text) !== -1
+                        ? 'active selected'
+                        : ''}"
                     role="button"
                     tabindex="0"
                     onclick={() => switchItemSelection(index)}

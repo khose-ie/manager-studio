@@ -14,7 +14,7 @@
         // Represents the default text to be displayed on the dropdown button when no item is selected.
         // This property allows developers to customize the placeholder text shown on the button, providing
         // a clear indication to users that they need to make a selection from the dropdown menu.
-        text = "Select...",
+        text = "",
 
         // Represents the size of the dropdown button, which can be set to predefined values such
         // as "small", "medium", or "large". This property allows developers to adjust the visual
@@ -29,6 +29,10 @@
         // Defined to enable a search functionality within the dropdown menu, allowing users to
         // quickly filter and find specific items in the dropdown list by typing keywords.
         searchable = false,
+
+        // Defined to allow the currently selected item to be deselected by clicking on it again,
+        // providing a way for users to clear their selection if needed.
+        cancelable = false,
 
         // Defined to show an icon on each item in the dropdown menu, using the icon specified in
         // each item, allowing for a more visually informative dropdown menu.
@@ -73,10 +77,10 @@
     } = $props();
 
     /**
-     * @brief Represents the state of the dropdown component, including the displayed text, selected 
+     * @brief Represents the state of the dropdown component, including the displayed text, selected
      * state, and selected index.
-     * This state object is used to manage the internal state of the dropdown component, allowing for 
-     * reactive updates to the component's appearance and behavior based on user interactions and 
+     * This state object is used to manage the internal state of the dropdown component, allowing for
+     * reactive updates to the component's appearance and behavior based on user interactions and
      * changes to the selected state and index.
      */
     // svelte-ignore state_referenced_locally
@@ -232,9 +236,13 @@
                         : ''}"
                     role="button"
                     tabindex="0"
-                    onclick={() => (switchSelection(index), disableMenuVisible())}
+                    onclick={() =>
+                        (index !== component.selectedIndex || cancelable) &&
+                        (switchSelection(index), disableMenuVisible())}
                     onkeydown={(e) =>
-                        e.key === "Enter" && (switchSelection(index), disableMenuVisible())}
+                        e.key === "Enter" &&
+                        (index !== component.selectedIndex || cancelable) &&
+                        (switchSelection(index), disableMenuVisible())}
                 >
                     {#if showItemIcon}
                         <i class="{item.icon} circular label" style="color: {item.color}"></i>
