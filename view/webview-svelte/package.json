@@ -16,6 +16,7 @@
     "@fortawesome/fontawesome-free": "^7.3.0",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-opener": "^2",
+    "fomantic-ui-css": "^2.9.4",
     "modern-semantic-css": "^1.0.0",
     "semantic-ui-css": "^2.5.0"
   },

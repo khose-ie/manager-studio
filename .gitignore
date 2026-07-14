@@ -6,3 +6,6 @@
 
 # Temp database files
 *.db
+
+# 
+view/webview-leptos

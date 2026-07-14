@@ -10,6 +10,19 @@
             route: "/milestones",
         },
         { label: "Members", icon: "fa-solid fa-users", route: "/members" },
+        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
+        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
+        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
+        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
+        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
+        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
+        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
+        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
+        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
+        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
+        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
+        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
+        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
     ];
 
     /**
@@ -55,7 +68,7 @@
     };
 </script>
 
-<div class="ui left fixed vertical menu">
+<div class="ui left sc fixed vertical menu">
     <!-- Logo Section -->
     <!-- This section renders the logo at the top of the side menu.
          It contains an image element displaying the logo.

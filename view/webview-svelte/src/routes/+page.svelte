@@ -1,6 +1,4 @@
-<script lang="ts">
-  import Sidebar from '$lib/components/Sidebar.svelte';
-  import TopicsWorkspace from '$lib/components/TopicsWorkspace.svelte';
+<script>
 </script>
 
 <div class="app">
