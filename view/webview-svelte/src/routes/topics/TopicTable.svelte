@@ -305,10 +305,7 @@
     }
 
     let activeId = $derived(page.url.searchParams.get("id"));
-    $effect(() => {
-        activeId ? setKeydownEventMasked() : initKeydownEvent();
-        console.log({ activeId });
-    });
+    $effect(() => (activeId ? setKeydownEventMasked() : initKeydownEvent()));
 </script>
 
 <!-- This section handles global click events on the body element.
@@ -323,7 +320,7 @@
 
 <!-- This section handles global keydown events on the window object.
      It listens for the "Escape" key and disables the menu visibility when the key is pressed. -->
-<svelte:window onkeydown={(e) => e.key === "Escape" && goto(url)} />
+<!-- <svelte:window onkeydown={(e) => e.key === "Escape" && goto(url, {noScroll: true})} /> -->
 
 <table class="ui selectable very compact celled table">
     <thead>
@@ -347,7 +344,11 @@
                       : ""}
             >
                 <td>{data.id}</td>
-                <td><a class="ui text" href="/topics/{data.id}" data-sveltekit-noscroll>{data.summary}</a></td>
+                <td
+                    ><a class="ui text" href="/topics/{data.id}" data-sveltekit-noscroll
+                        >{data.summary}</a
+                    ></td
+                >
                 <td>{data.status}</td>
                 <td>{data.priority}</td>
                 <td>{data.assignee}</td>

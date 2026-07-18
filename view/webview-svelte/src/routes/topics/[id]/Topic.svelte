@@ -1,16 +1,21 @@
 <script>
     import { page } from "$app/state";
-    import { goto } from "$app/navigation";
-    import { fade, fly } from "svelte/transition";
-    import { ClickEvent } from "$lib/events/clickEvent.js";
     import DropdownButton from "$lib/components/DropdownButton.svelte";
     import DropdownSelection from "$lib/components/DropdownSelection.svelte";
     import DropdownMultipleSelection from "$lib/components/DropdownMultipleSelection.svelte";
-    import TopicTab from "./TopicTab.svelte";
+    import Flyout from "$lib/components/flyout/Flyout.svelte";
+    import FlyoutHeader from "$lib/components/flyout/FlyoutHeader.svelte";
+    import FlyoutContent from "$lib/components/flyout/FlyoutContent.svelte";
+    import Comments from "$lib/components/Comments.svelte";
+    import Activities from "$lib/components/Activities.svelte";
 
-    const url = page.url.toString().substring(0, page.url.toString().lastIndexOf("?"));
+    let url = page.url;
+    let last_url = url.toString().substring(0, url.toString().lastIndexOf("/"));
 
-    let clickEvent = new ClickEvent();
+    $effect(() => {
+        url = page.url;
+        last_url = url.toString().substring(0, url.toString().lastIndexOf("/"));
+    });
 
     let {
         assignees = [
@@ -54,29 +59,18 @@
             updateTime: "2024-06-02",
         },
     } = $props();
+
+    let status = $state({ activeTab: 0 });
 </script>
 
-<div
-    class="ui five wide flyout right overlay visible"
-    style="min-width: 500px;"
-    transition:fly={{ x: 200 }}
-    role="button"
-    tabindex="0"
-    onclick={() => {
-        clickEvent.setClickedInside();
-        clickEvent.setSkipReaction(true);
-    }}
-    onkeydown={(e) =>
-        e.key === "Enter" && (clickEvent.setClickedInside(), clickEvent.setSkipReaction(true))}
->
-    <div class="header">
+<Flyout visible>
+    <FlyoutHeader>
         <h3 class="ui header">{data.summary}</h3>
         <div class="right float column" style="text-align: right; color: gray; font-style: italic">
             Created at: {data.createTime}
         </div>
-    </div>
-
-    <div class="scrolling content">
+    </FlyoutHeader>
+    <FlyoutContent scrollable>
         <form class="ui form">
             <div class="two fields">
                 <div class="field">
@@ -159,6 +153,73 @@
             Updated at: {data.updateTime}
         </div>
 
-        <TopicTab/>
-    </div>
-</div>
+        <div class="ui top attached tabular menu">
+            <span
+                class="item {status.activeTab == 0 ? 'active' : ''}"
+                role="button"
+                tabindex="0"
+                onclick={() => (status.activeTab = 0)}
+                onkeydown={(e) => e.key === "Enter" && (status.activeTab = 0)}
+            >
+                Comments
+            </span>
+            <span
+                class="item {status.activeTab == 1 ? 'active' : ''}"
+                role="button"
+                tabindex="0"
+                onclick={() => (status.activeTab = 1)}
+                onkeydown={(e) => e.key === "Enter" && (status.activeTab = 1)}
+            >
+                Actions
+            </span>
+            <span
+                class="item {status.activeTab == 2 ? 'active' : ''}"
+                role="button"
+                tabindex="0"
+                onclick={() => (status.activeTab = 2)}
+                onkeydown={(e) => e.key === "Enter" && (status.activeTab = 2)}
+            >
+                Activities
+            </span>
+        </div>
+
+        <div
+            class="ui bottom attached tab segment {status.activeTab === 0 ? 'active' : ''}"
+            data-tab="one"
+        >
+            <Comments />
+        </div>
+
+        <div
+            class="ui bottom attached tab segment {status.activeTab === 1 ? 'active' : ''}"
+            data-tab="two"
+        >
+            <div class="ui fluid card">
+                <div class="content">
+                    <img
+                        class="right floated mini ui image"
+                        src="https://fomantic-ui.com/images/avatar/small/tom.jpg"
+                    />
+                    <div class="header">Elliot Fu</div>
+                    <div class="meta">Friends of Veronika</div>
+                    <div class="description">
+                        Elliot requested permission to view your contact details
+                    </div>
+                </div>
+                <div class="extra content">
+                    <div class="ui two buttons">
+                        <div class="ui basic green button">Approve</div>
+                        <div class="ui basic red button">Decline</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div
+            class="ui bottom attached tab segment {status.activeTab === 2 ? 'active' : ''}"
+            data-tab="two"
+        >
+            <Activities />
+        </div>
+    </FlyoutContent>
+</Flyout>
