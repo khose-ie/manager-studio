@@ -1,6 +1,6 @@
 use anyhow::Result;
 use ontrack_studio_database::Database;
-use ontrack_studio_database::repositories::member::{MemberData, MemberRepository};
+use ontrack_studio_database::repositories::members::{MemberData, MemberRepository};
 use rusqlite::{Row, params};
 
 use crate::DatabaseSqlite;

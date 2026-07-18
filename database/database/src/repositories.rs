@@ -1,5 +1,5 @@
 pub mod entity;
-pub mod member;
+pub mod members;
 pub mod module;
 pub mod actions;
 pub mod comment;
