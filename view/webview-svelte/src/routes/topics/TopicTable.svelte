@@ -268,59 +268,9 @@
         keydownEvent.masked = true;
     }
 
-    /**
-     * @brief Represents the click event state for the selection button.
-     * It keeps track of whether a click occurred inside the component and whether the menu should remain visible.
-     */
-    let clickEvent = { clickedInside: false, keepMenuVisible: false };
-
-    /**
-     * @brief Initializes the click event state to its default values.
-     * This function resets the `clickedInside` and `keepMenuVisible` properties to `false`, indicating that no click has occurred inside the component and the menu should not remain visible.
-     */
-    function initializeClickEvent() {
-        clickEvent.clickedInside = false;
-        clickEvent.keepMenuVisible = false;
-    }
-
-    /**
-     * @brief Sets the click event state to indicate that a click occurred inside the component.
-     * This function sets the `clickedInside` property of the `clickEvent` object to `true`, indicating that a click event happened within the component.
-     */
-    function setClickEventInside() {
-        clickEvent.clickedInside = true;
-    }
-
-    /**
-     * @brief Sets the click event state to indicate that a click occurred inside the component and the menu should remain visible.
-     * This function sets both the `clickedInside` and `keepMenuVisible` properties of the `clickEvent` object to `true`, indicating that a click event happened within the component and the menu should stay visible.
-     */
-    function setClickEventKeepMenuVisible() {
-        clickEvent.clickedInside = true;
-        clickEvent.keepMenuVisible = true;
-    }
-
-    function clickedInsideContent() {
-        return clickEvent.clickedInside && clickEvent.keepMenuVisible;
-    }
-
     let activeId = $derived(page.url.searchParams.get("id"));
     $effect(() => (activeId ? setKeydownEventMasked() : initKeydownEvent()));
 </script>
-
-<!-- This section handles global click events on the body element.
-     It checks if a click occurred outside the component and disables the menu visibility if necessary.
-     It also initializes the click event state after each click on the body. -->
-<svelte:body
-    onclick={() => {
-        // clickEvent.clickedInside == false && goto(url);
-        // initializeClickEvent();
-    }}
-/>
-
-<!-- This section handles global keydown events on the window object.
-     It listens for the "Escape" key and disables the menu visibility when the key is pressed. -->
-<!-- <svelte:window onkeydown={(e) => e.key === "Escape" && goto(url, {noScroll: true})} /> -->
 
 <table class="ui selectable very compact celled table">
     <thead>

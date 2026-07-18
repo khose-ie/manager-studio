@@ -14,18 +14,18 @@ export class ClickEvent {
      * click state and to check whether a click occurred inside the component, allowing for more 
      * precise control over the dropdown menu's visibility based on user interactions.
      */
-    #clickedInside;
+    private insideClick: boolean;
 
     /**
      * @brief Represents whether the dropdown menu should remain visible based on user interactions. 
      * This property is used to determine whether the menu should stay open or be closed when a 
      * click event occurs, allowing for more precise control over the dropdown menu's behavior.
      */
-    #skipReaction;
+    private skipReaction: boolean;
 
     constructor() {
-        this.#clickedInside = false;
-        this.#skipReaction = false;
+        this.insideClick = false;
+        this.skipReaction = false;
     }
 
     /**
@@ -34,19 +34,19 @@ export class ClickEvent {
      * closed or when a new interaction begins, ensuring that the click event state is properly reset 
      * for the next user interaction.
      */
-    initialize() {
-        this.#clickedInside = false;
-        this.#skipReaction = false;
+    initialize(): void {
+        this.insideClick = false;
+        this.skipReaction = false;
     }
 
     /**
-     * @brief Sets the clickedInside property to true, indicating that a click event occurred inside the
+     * @brief Sets the insideClick property to true, indicating that a click event occurred inside the
      * dropdown component. This method is typically called when a click event is detected within the 
      * component, allowing the dropdown menu to remain open or to react appropriately based on the 
      * user's interaction.
      */
-    setClickedInside() {
-        this.#clickedInside = true;
+    setInsideClick(): void {
+        this.insideClick = true;
     }
 
     /**
@@ -57,8 +57,8 @@ export class ClickEvent {
      * interactions.
      * @param {boolean} skipReaction
      */
-    setSkipReaction(skipReaction) {
-        this.#skipReaction = skipReaction;
+    setSkipReaction(skipReaction: boolean): void {
+        this.skipReaction = skipReaction;
     }
 
     /**
@@ -67,18 +67,8 @@ export class ClickEvent {
      * or be closed based on the user's interaction.
      * @returns {boolean} True if a click event occurred inside the dropdown component, false otherwise.
      */
-    clickedInside() {
-        return this.#clickedInside;
-    }
-
-    /**
-     * @brief Checks whether a click event occurred outside the dropdown component.
-     * This method is typically called to determine whether the dropdown menu should be closed
-     * based on the user's interaction.
-     * @returns {boolean} True if a click event occurred outside the dropdown component, false otherwise.
-     */
-    clickedOutside() {
-        return !this.#clickedInside;
+    clickedInside(): boolean {
+        return this.insideClick;
     }
 
     /**
@@ -87,7 +77,7 @@ export class ClickEvent {
      * or be closed regardless of the user's click.
      * @returns {boolean} True if the dropdown menu should ignore the next click event, false otherwise.
      */
-    skipReaction() {
-        return this.#skipReaction;
+    notSkipReaction() {
+        return !this.skipReaction;
     }
 }

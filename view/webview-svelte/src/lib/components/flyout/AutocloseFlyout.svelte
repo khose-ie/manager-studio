@@ -52,8 +52,8 @@
 <div
     role="button"
     tabindex="-1"
-    onclick={() => clickEvent.setClickedInside()}
-    onkeydown={(e) => e.key === "Enter" && clickEvent.setClickedInside()}
+    onclick={() => clickEvent.setInsideClick()}
+    onkeydown={(e) => e.key === "Enter" && clickEvent.setInsideClick()}
 >
     <Flyout visible={status.visible}>
         {@render children()}

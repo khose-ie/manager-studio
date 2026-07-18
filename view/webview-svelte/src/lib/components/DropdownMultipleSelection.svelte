@@ -177,17 +177,17 @@
 
 <svelte:body
     onclick={() =>
-        clickEvent.clickedInside() === false
-            ? status.menuVisible === true && disableMenuVisible()
-            : clickEvent.initialize()}
+        clickEvent.clickedInside()
+            ? clickEvent.initialize()
+            : status.menuVisible === true && disableMenuVisible()}
 />
 
 <svelte:window
     onkeydown={(e) => {
         e.key === "Escape" && status.menuVisible === true && disableMenuVisible();
-        e.key === "Enter" && clickEvent.clickedInside() === false
-            ? status.menuVisible === true && disableMenuVisible()
-            : clickEvent.initialize();
+        e.key === "Enter" && clickEvent.clickedInside()
+            ? clickEvent.initialize()
+            : status.menuVisible === true && disableMenuVisible();
     }}
 />
 
@@ -198,12 +198,12 @@
     role="button"
     tabindex="0"
     onclick={(e) => {
-        clickEvent.setClickedInside();
-        clickEvent.skipReaction() === false && switchMenuVisible();
+        clickEvent.setInsideClick();
+        clickEvent.notSkipReaction() && switchMenuVisible();
     }}
     onkeydown={(e) =>
         e.key === "Enter" &&
-        (clickEvent.setClickedInside(), clickEvent.skipReaction() === false && switchMenuVisible())}
+        (clickEvent.setInsideClick(), clickEvent.notSkipReaction() && switchMenuVisible())}
 >
     <input type="hidden" name="language" value="" class="noselection" />
     <i class="dropdown icon"></i>

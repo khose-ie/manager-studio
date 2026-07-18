@@ -53,9 +53,7 @@
 <svelte:body
     onclick={() =>
         page.url.pathname === url &&
-        (clickEvent.clickedOutside()
-            ? goto(last_url, { noScroll: true })
-            : clickEvent.initialize())}
+        (clickEvent.clickedInside() ? clickEvent.initialize() : goto(last_url, { noScroll: true }))}
 />
 
 <!-- This section handles global keydown events on the window object.
@@ -63,16 +61,15 @@
 <svelte:window
     onkeydown={(e) =>
         page.url.pathname === url &&
-        (e.key === "Enter" && clickEvent.clickedOutside()
-            ? goto(last_url, { noScroll: true })
-            : clickEvent.initialize())}
+        e.key === "Enter" &&
+        (clickEvent.clickedInside() ? clickEvent.initialize() : goto(last_url, { noScroll: true }))}
 />
 
 <div
     role="button"
     tabindex="-1"
-    onclick={() => clickEvent.setClickedInside()}
-    onkeydown={(e) => e.key === "Enter" && clickEvent.setClickedInside()}
+    onclick={() => clickEvent.setInsideClick()}
+    onkeydown={(e) => e.key === "Enter" && clickEvent.setInsideClick()}
 >
     <Topic data={datas[id - 1]} />
 </div>
