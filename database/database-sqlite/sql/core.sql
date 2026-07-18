@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS database_version (
     applied_at INTEGER NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS module (
+CREATE TABLE IF NOT EXISTS modules (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,  -- develop/meeting/risk/effort
     created_at INTEGER NOT NULL
@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS module (
 --     created_at INTEGER NOT NULL
 -- );
 
-CREATE TABLE IF NOT EXISTS member (
+CREATE TABLE IF NOT EXISTS members (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     role TEXT NOT NULL,
@@ -37,55 +37,56 @@ CREATE TABLE IF NOT EXISTS member (
     -- FOREIGN KEY(role) REFERENCES member_role(id)
 );
 
-CREATE TABLE IF NOT EXISTS entity (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    created_at INTEGER NOT NULL
-);
+-- CREATE TABLE IF NOT EXISTS entities (
+--     id INTEGER PRIMARY KEY AUTOINCREMENT,
+--     name TEXT NOT NULL,
+--     created_at INTEGER NOT NULL
+-- );
 
-CREATE TABLE IF NOT EXISTS topic (
+CREATE TABLE IF NOT EXISTS tasks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     summary TEXT NOT NULL,
     description TEXT,
-    status INTEGER NOT NULL,
-    priority INTEGER NOT NULL,
     assign_member_id INTEGER NOT NULL,
+    priority INTEGER NOT NULL,
+    status INTEGER NOT NULL,
+    due_date INTEGER NOT NULL,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
-    FOREIGN KEY(assign_member_id) REFERENCES member(id)
+    FOREIGN KEY(assign_member_id) REFERENCES members(id)
 );
 
-CREATE TABLE IF NOT EXISTS comment (
+CREATE TABLE IF NOT EXISTS comments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    entity_type INTEGER NOT NULL,  -- see entity(id)
     entity_id INTEGER NOT NULL,
+    entity_type TEXT NOT NULL, -- task/risk/feature/issue
     content TEXT NOT NULL,
     author INTEGER NOT NULL,
     created_at INTEGER NOT NULL,
-    FOREIGN KEY(entity_type) REFERENCES entity(id),
-    FOREIGN KEY(author) REFERENCES member(id)
+    -- FOREIGN KEY(entity_type) REFERENCES entity(id),
+    FOREIGN KEY(author) REFERENCES members(id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_comment_entity ON comment(entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS idx_comment_entity ON comments(entity_type, entity_id);
 
-CREATE TABLE IF NOT EXISTS task (
+CREATE TABLE IF NOT EXISTS actions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    entity_type INTEGER NOT NULL,  -- see entity(id)
-    entity_id INTEGER NOT NULL,
-    comment_id INTEGER NOT NULL, -- see comment(id)
     summary TEXT NOT NULL,
+    assign_member_id INTEGER NOT NULL,
     status INTEGER NOT NULL,
     due_date INTEGER NOT NULL,
-    assign_member_id INTEGER NOT NULL,
+    entity_id INTEGER NOT NULL,
+    entity_type TEXT NOT NULL, -- task/risk/feature/issue
+    comment_id INTEGER NOT NULL, -- see comments(id)
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
-    FOREIGN KEY(entity_type) REFERENCES entity(id),
-    FOREIGN KEY(assign_member_id) REFERENCES member(id),
-    FOREIGN KEY(comment_id) REFERENCES comment(id)
+    -- FOREIGN KEY(entity_type) REFERENCES entity(id),
+    FOREIGN KEY(assign_member_id) REFERENCES members(id),
+    FOREIGN KEY(comment_id) REFERENCES comments(id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_task_parent ON task(entity_type, entity_id);
-CREATE INDEX IF NOT EXISTS idx_task_assign_member ON task(assign_member_id);
+CREATE INDEX IF NOT EXISTS idx_actions_parent ON actions(entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS idx_actions_assign_member ON actions(assign_member_id);
 
 -- CREATE TABLE IF NOT EXISTS entity_relation (
 --     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -96,14 +97,14 @@ CREATE INDEX IF NOT EXISTS idx_task_assign_member ON task(assign_member_id);
 
 CREATE TABLE IF NOT EXISTS entity_link (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    source_type INTEGER NOT NULL,  -- see entity(id)
     source_id INTEGER NOT NULL,
-    target_type INTEGER NOT NULL,  -- see entity(id)
+    source_type TEXT NOT NULL, -- task/risk/feature/issue
     target_id INTEGER NOT NULL,
+    target_type TEXT NOT NULL, -- task/risk/feature/issue
     relation INTEGER NOT NULL,
     created_at INTEGER NOT NULL,
-    FOREIGN KEY(source_type) REFERENCES entity(id),
-    FOREIGN KEY(target_type) REFERENCES entity(id),
+    -- FOREIGN KEY(source_type) REFERENCES entity(id),
+    -- FOREIGN KEY(target_type) REFERENCES entity(id),
     -- FOREIGN KEY(relation) REFERENCES entity_relation(id)
 );
 
@@ -112,7 +113,7 @@ CREATE INDEX IF NOT EXISTS idx_entity_link_target ON entity_link(target_type, ta
 
 -- CREATE TABLE IF NOT EXISTS custom_field (
 --     id INTEGER PRIMARY KEY AUTOINCREMENT,
---     entity_type TEXT NOT NULL, -- task/topic/risk/feature/issue
+--     entity_type TEXT NOT NULL, -- task/risk/feature/issue
 --     field_name TEXT NOT NULL,
 --     field_type TEXT NOT NULL,  -- text/number/date/enum/url
 --     enum_options TEXT,
