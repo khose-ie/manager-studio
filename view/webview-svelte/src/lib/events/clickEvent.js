@@ -72,6 +72,16 @@ export class ClickEvent {
     }
 
     /**
+     * @brief Checks whether a click event occurred outside the dropdown component.
+     * This method is typically called to determine whether the dropdown menu should be closed
+     * based on the user's interaction.
+     * @returns {boolean} True if a click event occurred outside the dropdown component, false otherwise.
+     */
+    clickedOutside() {
+        return !this.#clickedInside;
+    }
+
+    /**
      * @brief Checks whether the dropdown menu should ignore the next click event.
      * This method is typically called to determine whether the dropdown menu should remain open
      * or be closed regardless of the user's click.
