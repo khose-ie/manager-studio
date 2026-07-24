@@ -24,7 +24,8 @@
 <div
     class="ui five wide flyout right overlay {visible ? 'visible' : ''}"
     style="min-width: 600px;"
-    transition:fly={{ x: 200 }}
+    in:fly={{ x: 200 }}
+    out:fly={{ x: 200 }}
 >
     {@render children()}
 </div>
