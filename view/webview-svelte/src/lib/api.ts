@@ -68,8 +68,8 @@ const MOCK_KEY = '__ontrack_mock_topics__';
 //   return Promise.resolve();
 // };
 
-export async function membersCreate(name: string, role: string): Promise<void> {
-  return await invoke<void>('members_create', { name, role });
+export async function membersCreate(name: string): Promise<void> {
+  return await invoke<void>('members_create', { name });
 }
 
 export async function membersUpdate(id: number, data: MemberData): Promise<void> {

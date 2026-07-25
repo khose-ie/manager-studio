@@ -1,13 +1,12 @@
-mod tasks;
 mod members;
+mod tasks;
 
 use anyhow::{Result, anyhow};
+use members::{members_create, members_list, members_remove, members_search, members_update};
 use ontrack_studio_configuration::Configuration;
 use ontrack_studio_database::{Database, DatabaseVersion};
 use ontrack_studio_database_sqlite::DatabaseSqlite;
-use tasks::{tasks_list, tasks_search};
-
-use crate::tasks::tasks_create;
+use tasks::{tasks_create, tasks_list, tasks_remove, tasks_search, tasks_update};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run()
@@ -23,7 +22,17 @@ pub fn run()
     #[rustfmt::skip]
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![tasks_create, tasks_search, tasks_list,])
+        .invoke_handler(tauri::generate_handler![
+            members_create, 
+            members_list, 
+            members_remove, 
+            members_search, 
+            members_update, 
+            tasks_create, 
+            tasks_list, 
+            tasks_remove, 
+            tasks_search, 
+            tasks_update])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

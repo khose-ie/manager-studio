@@ -5,11 +5,11 @@ pub mod repositories;
 use std::sync::{Arc, Mutex};
 
 use anyhow::{Result, anyhow};
-use ontrack_studio_database::repositories::TaskRepository;
+use ontrack_studio_database::repositories::{MemberRepository, TaskRepository};
 use ontrack_studio_database::{Database, DatabaseVersion};
 use rusqlite::{Connection, OpenFlags};
 
-use crate::repositories::TaskRepositorySqlite;
+use crate::repositories::{MemberRepositorySqlite, TaskRepositorySqlite};
 
 const INIT_SQL: &str = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/sql/core.sql"));
 const OPTIMIZE_SQL: &str = r#"PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA temp_store = MEMORY; PRAGMA cache_size = -20000;"#;
@@ -19,6 +19,8 @@ pub struct DatabaseSqlite
     connection: Arc<Mutex<Connection>>,
 
     tasks: TaskRepositorySqlite,
+
+    members: MemberRepositorySqlite,
 }
 
 impl Database for DatabaseSqlite
@@ -35,7 +37,8 @@ impl Database for DatabaseSqlite
         let connection = Arc::new(Mutex::new(connection));
 
         Ok(Self { connection: Arc::clone(&connection),
-                  tasks: TaskRepositorySqlite::new(Arc::clone(&connection)) })
+                  tasks: TaskRepositorySqlite::new(Arc::clone(&connection)),
+                  members: MemberRepositorySqlite::new(Arc::clone(&connection)) })
     }
 
     fn initialize(&self, version: &DatabaseVersion) -> Result<DatabaseVersion>
@@ -67,4 +70,6 @@ impl Database for DatabaseSqlite
     }
 
     fn tasks(&self) -> &dyn TaskRepository { &self.tasks }
+
+    fn members(&self) -> &dyn MemberRepository { &self.members }
 }

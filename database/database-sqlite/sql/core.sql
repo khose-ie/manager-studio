@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS modules (
 CREATE TABLE IF NOT EXISTS members (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
-    role TEXT NOT NULL,
+    role TEXT,
     avatar TEXT,
     active INTEGER NOT NULL CHECK (active IN (0, 1)),
     active_due_date INTEGER,

@@ -1,11 +1,10 @@
 <script>
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
-    import { tasksCreate, tasksList } from "$lib/api";
+    import { tasksCreate } from "$lib/api";
     import { taskPriority, taskStatus } from "$lib/common/task";
     import DropdownButton from "$lib/components/DropdownButton.svelte";
     import DropdownSelection from "$lib/components/DropdownSelection.svelte";
-    import TaskSpace from "./TaskSpace.svelte";
     import TaskTable from "./TaskTable.svelte";
 
     let { data, children } = $props();

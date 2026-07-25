@@ -29,14 +29,14 @@ impl MemberRepositorySqlite
 
 impl MemberRepository for MemberRepositorySqlite
 {
-    fn create(&self, name: &str, role: &str) -> Result<()>
+    fn create(&self, name: &str) -> Result<()>
     {
         #[rustfmt::skip]
         self.connection
             .lock()
             .map_err(|_| anyhow::anyhow!("Database can't be locked."))?
-            .execute("INSERT INTO members (name, role, active, created_at, updated_at) VALUES (?1, ?2, 1, strftime('%s','now'), strftime('%s','now'))",
-                     &[name, role])?;
+            .execute("INSERT INTO members (name, active, available, created_at, updated_at) VALUES (?1, 1, 1, strftime('%s','now'), strftime('%s','now'))",
+                     &[name])?;
         Ok(())
     }
 

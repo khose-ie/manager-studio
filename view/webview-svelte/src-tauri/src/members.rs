@@ -4,11 +4,11 @@ use ontrack_studio_database::database;
 use crate::error_to_frontend;
 
 #[tauri::command]
-pub async fn members_create(name: &str, role: &str) -> Result<(), String>
+pub async fn members_create(name: &str) -> Result<(), String>
 {
     database().map_err(|e| error_to_frontend(e))?
               .members()
-              .create(name, role)
+              .create(name)
               .map_err(|e| error_to_frontend(e))
               .inspect_err(|e| println!("{e}"))
 }

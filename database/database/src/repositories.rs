@@ -19,7 +19,7 @@ pub trait TaskRepository
 
 pub trait MemberRepository
 {
-    fn create(&self, name: &str, role: &str) -> Result<()>;
+    fn create(&self, name: &str) -> Result<()>;
     fn remove(&self, id: i64) -> Result<()>;
     fn update(&self, id: i64, data: &MemberData) -> Result<()>;
     fn search(&self, id: i64) -> Result<MemberData>;

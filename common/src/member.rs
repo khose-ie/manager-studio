@@ -1,9 +1,9 @@
-#[derive(serde::Serialize)]
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct MemberData
 {
     pub id: i64,
     pub name: String,
-    pub role: String,
+    pub role: Option<String>,
     pub avatar: Option<String>,
     pub active: bool,
     pub active_due_date: Option<i64>,
