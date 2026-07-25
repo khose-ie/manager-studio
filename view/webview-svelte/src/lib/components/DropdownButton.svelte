@@ -2,8 +2,6 @@
     import { onMount } from "svelte";
     import { ClickEvent } from "$lib/events/clickEvent.js";
 
-    onMount(() => updateComponent(selected, selectedIndex));
-
     /**
      * @brief Represents the click event state for the dropdown menu, tracking whether a click occurred
      * inside the component and whether the menu should remain visible.
@@ -71,35 +69,19 @@
         // an object containing properties such as `text`, `icon`, and `color`. This property
         // allows for dynamic generation of the dropdown menu based on the provided items, enabling
         // developers to easily customize the options available in the dropdown menu.
-        items = [
-            { text: "ITEM 1", icon: "", color: "green" },
-            { text: "ITEM 2", icon: "", color: "blue" },
-        ],
+        items = [],
     } = $props();
-
-    /**
-     * @brief Represents the state of the DropdownButton component, including properties such as
-     * `text`, `icon`, `color`, `selected`, and `selectedIndex`. This state is used to manage the
-     * current appearance and behavior of the dropdown button based on the selected item and other
-     * properties.
-     */
-    // svelte-ignore state_referenced_locally
-    let component = $state({ text, icon, color, selected, selectedIndex });
-    $effect(() => updateComponent(selected, selectedIndex));
 
     /**
      * @brief Updates the state of the DropdownButton component based on the selected state and
      * selected index. This function is responsible for updating the button's text, icon, color,
      * and selection state based on the currently selected item in the dropdown menu.
-     * @param {boolean} selected
-     * @param {number} selectedIndex
+     * @param {boolean} _selected
+     * @param {number} _selectedIndex
      */
-    function updateComponent(selected, selectedIndex) {
-        component.text = selected ? items[selectedIndex].text : text;
-        component.icon = selected && switchIcon ? items[selectedIndex].icon : icon;
-        component.color = selected && switchColor ? items[selectedIndex].color : color;
-        component.selected = selected;
-        component.selectedIndex = selectedIndex;
+    function updateComponent(_selected, _selectedIndex) {
+        selected = _selected;
+        selectedIndex = _selectedIndex;
     }
 
     /**
@@ -137,7 +119,7 @@
      * @param {number} index - The index of the menu item to select.
      */
     function switchSelection(index) {
-        component.selected && component.selectedIndex === index
+        selected && selectedIndex === index
             ? updateComponent(false, 0)
             : updateComponent(true, index);
     }
@@ -164,8 +146,9 @@
 
 <!-- HTML definition of the DropdownButton component. -->
 <div
-    class="ui {fluidable ? 'fluid' : size} {component.color} floating {icon !== '' &&
-        'labeled icon'}  dropdown button"
+    class="ui {fluidable ? 'fluid' : size} {selected && switchColor
+        ? items[selectedIndex].color
+        : color} floating {icon !== '' && 'labeled icon'}  dropdown button"
     role="button"
     tabindex="0"
     onclick={(e) => {
@@ -178,25 +161,23 @@
 >
     <!-- Shows an icon if the `icon` prop is provided. -->
     {#if icon !== ""}
-        <i class="ui icon {component.icon}"></i>
+        <i class="ui icon {selected && switchIcon ? items[selectedIndex].icon : icon}"></i>
     {/if}
 
     <!-- Shows the button text and an optional mark or icon based on the `selected`, `showIcon`, 
             and `showMark` props. -->
     <span class="text">
-        {#if component.selected}
+        {#if selected}
             {#if showIcon}
                 <i
-                    class="{items[component.selectedIndex].icon} circular label"
-                    style="color: {items[component.selectedIndex].color}"
+                    class="{items[selectedIndex].icon} circular label"
+                    style="color: {items[selectedIndex].color}"
                 ></i>
             {:else if showMark}
-                <div
-                    class="ui small {items[component.selectedIndex].color} empty circular label"
-                ></div>
+                <div class="ui small {items[selectedIndex].color} empty circular label"></div>
             {/if}
         {/if}
-        {component.text}
+        {selected ? items[selectedIndex].text : text}
     </span>
 
     <!-- Dropdown menu definition. -->
@@ -233,17 +214,15 @@
                     .toLowerCase()
                     .includes(status.searchText.toLowerCase())}
                 <div
-                    class="item {component.selected && component.selectedIndex == index
-                        ? 'active selected'
-                        : ''}"
+                    class="item {selected && selectedIndex == index ? 'active selected' : ''}"
                     role="button"
                     tabindex="0"
                     onclick={() =>
-                        (index !== component.selectedIndex || cancelable) &&
+                        (index !== selectedIndex || cancelable) &&
                         (switchSelection(index), disableMenuVisible())}
                     onkeydown={(e) =>
                         e.key === "Enter" &&
-                        (index !== component.selectedIndex || cancelable) &&
+                        (index !== selectedIndex || cancelable) &&
                         (switchSelection(index), disableMenuVisible())}
                 >
                     {#if showItemIcon}

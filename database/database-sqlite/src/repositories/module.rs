@@ -1,16 +1,16 @@
 use anyhow::Result;
-use ontrack_studio_database::Database;
+use ontrack_studio_database::DatabaseAccess;
 use ontrack_studio_database::repositories::module::{ModuleData, ModuleRepository};
 use rusqlite::Row;
 
-use crate::DatabaseSqlite;
+use crate::access::DatabaseAccessSqlite;
 
-pub struct ModuleSqlite<DB: Database>
+pub struct ModuleRepositorySqlite<A: DatabaseAccess>
 {
-    _marker: std::marker::PhantomData<DB>,
+    _marker: std::marker::PhantomData<A>,
 }
 
-impl ModuleSqlite<DatabaseSqlite>
+impl ModuleRepositorySqlite<DatabaseAccessSqlite>
 {
     pub fn row_to_data(row: &Row) -> Result<ModuleData, rusqlite::Error>
     {
@@ -20,9 +20,9 @@ impl ModuleSqlite<DatabaseSqlite>
     }
 }
 
-impl ModuleRepository<DatabaseSqlite> for ModuleSqlite<DatabaseSqlite>
+impl ModuleRepository<DatabaseAccessSqlite> for ModuleRepositorySqlite<DatabaseAccessSqlite>
 {
-    fn insert(&self, database: &DatabaseSqlite, name: &str) -> Result<()>
+    fn insert(&self, database: &DatabaseAccessSqlite, name: &str) -> Result<()>
     {
         #[rustfmt::skip]
         database.connection().execute("INSERT INTO module (name, created_at) VALUES (?1, strftime('%s','now'))",
@@ -30,13 +30,13 @@ impl ModuleRepository<DatabaseSqlite> for ModuleSqlite<DatabaseSqlite>
         Ok(())
     }
 
-    fn remove(&self, database: &DatabaseSqlite, id: i64) -> Result<()>
+    fn remove(&self, database: &DatabaseAccessSqlite, id: i64) -> Result<()>
     {
         database.connection().execute("DELETE FROM module WHERE id = ?1", [id])?;
         Ok(())
     }
 
-    fn search(&self, database: &DatabaseSqlite, id: i64) -> Result<ModuleData>
+    fn search(&self, database: &DatabaseAccessSqlite, id: i64) -> Result<ModuleData>
     {
         let module = database.connection()
                              .prepare("SELECT * FROM module WHERE id = ?1")?
@@ -44,7 +44,7 @@ impl ModuleRepository<DatabaseSqlite> for ModuleSqlite<DatabaseSqlite>
         Ok(module)
     }
 
-    fn select(&self, database: &DatabaseSqlite) -> Result<Vec<ModuleData>>
+    fn select(&self, database: &DatabaseAccessSqlite) -> Result<Vec<ModuleData>>
     {
         let mut modules = Vec::new();
         let mut statement = database.connection().prepare("SELECT * FROM module")?;

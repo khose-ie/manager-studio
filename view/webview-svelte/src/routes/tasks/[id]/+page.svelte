@@ -1,50 +1,20 @@
 <script>
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
+    import { tasksSearch } from "$lib/api";
     import { ClickEvent } from "$lib/events/clickEvent";
-    import Topic from "./Topic.svelte";
+    import Task from "./Task.svelte";
+
+    let { data } = $props();
 
     let clickEvent = new ClickEvent();
 
     let url = page.url.pathname;
-    let last_url = url.substring(0, url.lastIndexOf("/"));
-    let id = $state(parseInt(url.substring(url.lastIndexOf("/") + 1)));
-
     $effect(() => {
         url = page.url.pathname;
-        last_url = url.substring(0, url.lastIndexOf("/"));
-        id = parseInt(url.substring(url.lastIndexOf("/") + 1));
     });
 
-    let datas = [
-        {
-            id: 0,
-            summary: "Topic 1############",
-            status: 1,
-            priority: 0,
-            assignee: 2,
-            createTime: "2022-01-01",
-            updateTime: "2022-06-02",
-        },
-        {
-            id: 1,
-            summary: "Topic 2############",
-            status: 1,
-            priority: 0,
-            assignee: 2,
-            createTime: "2024-06-01",
-            updateTime: "2024-06-02",
-        },
-        {
-            id: 2,
-            summary: "Topic 3############",
-            status: 3,
-            priority: 4,
-            assignee: 2,
-            createTime: "2025-07-11",
-            updateTime: "2026-09-22",
-        },
-    ];
+    let last_url = $state(url.substring(0, url.lastIndexOf("/")));
 </script>
 
 <!-- This section handles global click events on the body element.
@@ -71,5 +41,5 @@
     onclick={() => clickEvent.setInsideClick()}
     onkeydown={(e) => e.key === "Enter" && clickEvent.setInsideClick()}
 >
-    <Topic data={datas[id - 1]} />
+    <Task data={data.task} />
 </div>

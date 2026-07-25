@@ -1,0 +1,7 @@
+[user]
+username = "Myself"
+email = "user@email.com"
+
+[databases]
+current = "ontrack-studio.database"
+recent_databases = []

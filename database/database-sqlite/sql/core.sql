@@ -4,8 +4,14 @@ PRAGMA foreign_keys = ON;
 -- COMMON
 --------------------------------------------------
 
+CREATE TABLE IF NOT EXISTS database_info (
+    _key TEXT PRIMARY KEY NOT NULL,
+    _value TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS database_version (
-    version INTEGER PRIMARY KEY,
+    main INTEGER NOT NULL,
+    minor INTEGER NOT NULL,
     applied_at INTEGER NOT NULL
 );
 
@@ -30,8 +36,10 @@ CREATE TABLE IF NOT EXISTS members (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     role TEXT NOT NULL,
+    avatar TEXT,
     active INTEGER NOT NULL CHECK (active IN (0, 1)),
     active_due_date INTEGER,
+    available INTEGER NOT NULL CHECK (available IN (0, 1)),
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
     -- FOREIGN KEY(role) REFERENCES member_role(id)
@@ -47,10 +55,11 @@ CREATE TABLE IF NOT EXISTS tasks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     summary TEXT NOT NULL,
     description TEXT,
-    assign_member_id INTEGER NOT NULL,
+    assign_member_id INTEGER,
     priority INTEGER NOT NULL,
     status INTEGER NOT NULL,
-    due_date INTEGER NOT NULL,
+    due_date INTEGER,
+    available INTEGER NOT NULL CHECK (available IN (0, 1)),
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     FOREIGN KEY(assign_member_id) REFERENCES members(id)
@@ -102,7 +111,7 @@ CREATE TABLE IF NOT EXISTS entity_link (
     target_id INTEGER NOT NULL,
     target_type TEXT NOT NULL, -- task/risk/feature/issue
     relation INTEGER NOT NULL,
-    created_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL
     -- FOREIGN KEY(source_type) REFERENCES entity(id),
     -- FOREIGN KEY(target_type) REFERENCES entity(id),
     -- FOREIGN KEY(relation) REFERENCES entity_relation(id)

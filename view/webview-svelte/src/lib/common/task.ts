@@ -1,0 +1,32 @@
+export const taskPriority = [
+    { text: "Backlog", color: "green", icon: "fa-solid fa-angles-down" },
+    { text: "Low", color: "green", icon: "fa-solid fa-angle-down" },
+    { text: "Medium", color: "orange", icon: "fa-solid fa-bars" },
+    { text: "High", color: "red", icon: "fa-solid fa-angle-up" },
+    { text: "Critical", color: "red", icon: "fa-solid fa-angles-up" },
+];
+
+export const taskStatus = [
+    { text: "New", color: "grey" },
+    { text: "Not Ready", color: "yellow" },
+    { text: "Discussing", color: "violet" },
+    { text: "To do", color: "teal" },
+    { text: "In Progress", color: "blue" },
+    { text: "Delayed", color: "orange" },
+    { text: "Blocked", color: "red" },
+    { text: "Postponed", color: "brown" },
+    { text: "Canceled", color: "olive" },
+    { text: "Done", color: "green" },
+];
+
+export interface TaskData {
+    id: number;
+    summary: string;
+    description: string | null;
+    assign_member_id: number | null;
+    priority: number;
+    status: number;
+    due_date: number | null;
+    created_at: number;
+    updated_at: number;
+}

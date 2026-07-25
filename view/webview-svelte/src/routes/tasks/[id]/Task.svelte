@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
     import { page } from "$app/state";
     import DropdownButton from "$lib/components/DropdownButton.svelte";
     import DropdownSelection from "$lib/components/DropdownSelection.svelte";
@@ -8,6 +8,9 @@
     import FlyoutContent from "$lib/components/flyout/FlyoutContent.svelte";
     import Comments from "$lib/components/Comments.svelte";
     import Activities from "$lib/components/Activities.svelte";
+
+    import { taskPriority, taskStatus } from "$lib/common/task";
+    import { labels } from "$lib/common/labels";
 
     let url = page.url;
     let last_url = url.toString().substring(0, url.toString().lastIndexOf("/"));
@@ -24,40 +27,7 @@
             { text: "Bob", image: "https://fomantic-ui.com/images/avatar/small/tom.jpg" },
         ],
 
-        priorities = [
-            { text: "Critical", color: "red", icon: "fa-solid fa-angles-up" },
-            { text: "High", color: "red", icon: "fa-solid fa-angle-up" },
-            { text: "Medium", color: "orange", icon: "fa-solid fa-bars" },
-            { text: "Low", color: "green", icon: "fa-solid fa-angle-down" },
-            { text: "Backlog", color: "green", icon: "fa-solid fa-angles-down" },
-        ],
-
-        statuses = [
-            { text: "New", color: "gray" },
-            { text: "Not Ready", color: "orange" },
-            { text: "To do", color: "pink" },
-            { text: "In Progress", color: "blue" },
-            { text: "Blocked", color: "red" },
-            { text: "Done", color: "green" },
-            { text: "Canceled", color: "black" },
-        ],
-
-        labels = [
-            { text: "ui/ux", color: "blue" },
-            { text: "core", color: "red" },
-            { text: "issue", color: "orange" },
-            { text: "watch", color: "red" },
-        ],
-
-        data = {
-            id: 1,
-            summary: "Topic 1############",
-            status: 1,
-            priority: 0,
-            assignee: 2,
-            createTime: "2024-06-01",
-            updateTime: "2024-06-02",
-        },
+        data = {},
     } = $props();
 
     let status = $state({ activeTab: 0 });
@@ -66,8 +36,8 @@
 <Flyout visible>
     <FlyoutHeader>
         <h3 class="ui header">{data.summary}</h3>
-        <div class="right float column" style="text-align: right; color: gray; font-style: italic">
-            Created at: {data.createTime}
+        <div class="right float column" style="text-align: right; color: gray;">
+            Created at: {new Date(data.created_at * 1000).toLocaleString('zh-CN')}
         </div>
     </FlyoutHeader>
     <FlyoutContent scrollable>
@@ -96,7 +66,7 @@
                         showItemIcon
                         selected
                         selectedIndex={data.priority}
-                        items={priorities}
+                        items={taskPriority}
                     />
                     <!-- <input type="text" name="shipping[last-name]" placeholder="Last Name" /> -->
                 </div>
@@ -123,7 +93,7 @@
                         showItemMark
                         selected
                         selectedIndex={data.status}
-                        items={statuses}
+                        items={taskStatus}
                     />
                 </div>
             </div>
@@ -149,8 +119,8 @@
             </div>
         </form>
 
-        <div class="right float column" style="text-align: right; color: gray; font-style: italic">
-            Updated at: {data.updateTime}
+        <div class="right float column" style="text-align: right; color: gray;">
+            Updated at: {new Date(data.updated_at * 1000).toLocaleString('zh-CN')}
         </div>
 
         <div class="ui top attached tabular menu">

@@ -60,32 +60,8 @@
         // an object containing properties such as `text`, `icon`, and `color`. This property
         // allows for dynamic generation of the dropdown menu based on the provided items, enabling
         // developers to easily customize the options available in the dropdown menu.
-        items = [
-            {
-                text: "ITEM 1",
-                icon: "",
-                color: "red",
-                image: "https://fomantic-ui.com/images/avatar/small/jenny.jpg",
-            },
-            {
-                text: "ITEM 2",
-                icon: "",
-                color: "blue",
-                image: "https://fomantic-ui.com/images/avatar/small/elliot.jpg",
-            },
-        ],
+        items = [],
     } = $props();
-
-    /**
-     * @brief Represents the state of the dropdown component, including the displayed text, selected
-     * state, and selected index.
-     * This state object is used to manage the internal state of the dropdown component, allowing for
-     * reactive updates to the component's appearance and behavior based on user interactions and
-     * changes to the selected state and index.
-     */
-    // svelte-ignore state_referenced_locally
-    let component = $state({ text, selected, selectedIndex });
-    $effect(() => updateComponent(selected, selectedIndex));
 
     /**
      * @brief Updates the state of the dropdown component based on the selected state and index.
@@ -93,13 +69,12 @@
      * selected state, and selected index, based on the provided parameters. It is called whenever
      * the selected state or index changes, ensuring that the component's appearance and behavior are
      * consistent with the current selection.
-     * @param {boolean} selected
-     * @param {number} selectedIndex
+     * @param {boolean} _selected
+     * @param {number} _selectedIndex
      */
-    function updateComponent(selected, selectedIndex) {
-        component.text = selected ? items[selectedIndex].text : text;
-        component.selected = selected;
-        component.selectedIndex = selectedIndex;
+    function updateComponent(_selected, _selectedIndex) {
+        selected = _selected;
+        selectedIndex = _selectedIndex;
     }
 
     /**
@@ -137,7 +112,7 @@
      * @param {number} index - The index of the menu item to select.
      */
     function switchSelection(index) {
-        component.selected && component.selectedIndex === index
+        selected && selectedIndex === index
             ? updateComponent(false, 0)
             : updateComponent(true, index);
     }
@@ -155,9 +130,10 @@
 <svelte:window
     onkeydown={(e) => {
         e.key === "Escape" && status.menuVisible === true && disableMenuVisible();
-        e.key === "Enter" && clickEvent.clickedInside()
-            ? clickEvent.initialize()
-            : status.menuVisible === true && disableMenuVisible();
+        e.key === "Enter" &&
+            (clickEvent.clickedInside()
+                ? clickEvent.initialize()
+                : status.menuVisible === true && disableMenuVisible());
     }}
 />
 
@@ -185,29 +161,29 @@
             tabindex="0"
             style="width: 100%;"
             type="text"
-            placeholder={component.selected ? items[component.selectedIndex].text : "Search..."}
+            placeholder={selected ? items[selectedIndex].text : "Search..."}
             bind:value={status.searchText}
             onclick={(e) => clickEvent.setSkipReaction(true)}
         />
-    {:else if component.selected}
+    {:else if selected}
         <div class="text">
             {#if showItemIcon}
                 <i
-                    class="{items[component.selectedIndex].icon} circular label"
-                    style="color: {items[component.selectedIndex].color}"
+                    class="{items[selectedIndex].icon} circular label"
+                    style="color: {items[selectedIndex].color}"
                 ></i>
             {/if}
             {#if showItemMark}
-                <div class="ui {items[component.selectedIndex].color} empty circular label"></div>
+                <div class="ui {items[selectedIndex].color} empty circular label"></div>
             {/if}
             {#if showItemImage}
                 <img
                     class="ui mini avatar image"
-                    src={items[component.selectedIndex].image}
+                    src={items[selectedIndex].image}
                     alt="avatar"
                 />
             {/if}
-            {items[component.selectedIndex].text}
+            {items[selectedIndex].text}
         </div>
     {:else}
         <div class="text">{text}</div>
@@ -231,17 +207,17 @@
                     .toLowerCase()
                     .includes(status.searchText.toLowerCase())}
                 <div
-                    class="item {component.selected && component.selectedIndex == index
+                    class="item {selected && selectedIndex == index
                         ? 'active selected'
                         : ''}"
                     role="button"
                     tabindex="0"
                     onclick={() =>
-                        (index !== component.selectedIndex || cancelable) &&
+                        (index !== selectedIndex || cancelable) &&
                         (switchSelection(index), disableMenuVisible())}
                     onkeydown={(e) =>
                         e.key === "Enter" &&
-                        (index !== component.selectedIndex || cancelable) &&
+                        (index !== selectedIndex || cancelable) &&
                         (switchSelection(index), disableMenuVisible())}
                 >
                     {#if showItemIcon}

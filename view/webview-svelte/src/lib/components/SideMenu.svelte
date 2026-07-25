@@ -1,29 +1,7 @@
 <script>
     import { page } from "$app/state";
 
-    const items = [
-        { label: "Topics", icon: "fa-solid fa-headphones", route: "/topics" },
-        { label: "Tasks", icon: "fa-solid fa-list-check", route: "/tasks" },
-        {
-            label: "Milestones",
-            icon: "fa-solid fa-map-location-dot",
-            route: "/milestones",
-        },
-        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
-        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
-        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
-        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
-        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
-        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
-        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
-        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
-        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
-        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
-        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
-        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
-        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
-        { label: "Members", icon: "fa-solid fa-users", route: "/members" },
-    ];
+    let { items =[] } = $props();
 
     /**
      * @brief Represents the settings menu item.
@@ -68,7 +46,7 @@
     };
 </script>
 
-<div class="ui left sc fixed vertical menu">
+<div class="ui left fixed vertical menu">
     <!-- Logo Section -->
     <!-- This section renders the logo at the top of the side menu.
          It contains an image element displaying the logo.

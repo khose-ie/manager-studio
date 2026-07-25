@@ -1,17 +1,17 @@
 use anyhow::Result;
 use ontrack_studio_common::entity::{Entity, LinkRelation};
-use ontrack_studio_database::Database;
+use ontrack_studio_database::DatabaseAccess;
 use ontrack_studio_database::repositories::entity_link::{EntityLinkData, EntityLinkRepository};
 use rusqlite::{Row, params};
 
-use crate::DatabaseSqlite;
+use crate::access::DatabaseAccessSqlite;
 
-pub struct EntityLinkSqlite<DB: Database>
+pub struct EntityLinkRepositorySqlite<A: DatabaseAccess>
 {
-    _marker: std::marker::PhantomData<DB>,
+    _marker: std::marker::PhantomData<A>,
 }
 
-impl EntityLinkSqlite<DatabaseSqlite>
+impl EntityLinkRepositorySqlite<DatabaseAccessSqlite>
 {
     pub fn row_to_data(row: &Row) -> Result<EntityLinkData, rusqlite::Error>
     {
@@ -25,9 +25,9 @@ impl EntityLinkSqlite<DatabaseSqlite>
     }
 }
 
-impl EntityLinkRepository<DatabaseSqlite> for EntityLinkSqlite<DatabaseSqlite>
+impl EntityLinkRepository<DatabaseAccessSqlite> for EntityLinkRepositorySqlite<DatabaseAccessSqlite>
 {
-    fn insert(&self, database: &DatabaseSqlite, source: Entity, target: Entity,
+    fn insert(&self, database: &DatabaseAccessSqlite, source: Entity, target: Entity,
               relation: LinkRelation)
               -> Result<()>
     {
@@ -38,13 +38,13 @@ impl EntityLinkRepository<DatabaseSqlite> for EntityLinkSqlite<DatabaseSqlite>
         Ok(())
     }
 
-    fn remove(&self, database: &DatabaseSqlite, id: i64) -> Result<()>
+    fn remove(&self, database: &DatabaseAccessSqlite, id: i64) -> Result<()>
     {
         database.connection().execute("DELETE FROM entity_link WHERE id = ?1", [id])?;
         Ok(())
     }
 
-    fn search(&self, database: &DatabaseSqlite, id: i64) -> Result<EntityLinkData>
+    fn search(&self, database: &DatabaseAccessSqlite, id: i64) -> Result<EntityLinkData>
     {
         let entity_link = database.connection()
                                   .prepare("SELECT * FROM entity_link WHERE id = ?1")?
@@ -52,7 +52,7 @@ impl EntityLinkRepository<DatabaseSqlite> for EntityLinkSqlite<DatabaseSqlite>
         Ok(entity_link)
     }
 
-    fn select(&self, database: &DatabaseSqlite) -> Result<Vec<EntityLinkData>>
+    fn select(&self, database: &DatabaseAccessSqlite) -> Result<Vec<EntityLinkData>>
     {
         let mut entity_links = Vec::new();
         let mut statement = database.connection().prepare("SELECT * FROM entity_link")?;

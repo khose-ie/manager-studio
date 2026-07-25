@@ -1,16 +1,16 @@
 use anyhow::Result;
-use ontrack_studio_database::Database;
+use ontrack_studio_database::DatabaseAccess;
 use ontrack_studio_database::repositories::entity::{EntityData, EntityRepository};
 use rusqlite::{Row, params};
 
-use crate::DatabaseSqlite;
+use crate::access::DatabaseAccessSqlite;
 
-pub struct EntitySqlite<DB: Database>
+pub struct EntityRepositorySqlite<A: DatabaseAccess>
 {
-    _marker: std::marker::PhantomData<DB>,
+    _marker: std::marker::PhantomData<A>,
 }
 
-impl EntitySqlite<DatabaseSqlite>
+impl EntityRepositorySqlite<DatabaseAccessSqlite>
 {
     pub fn row_to_data(row: &Row) -> Result<EntityData, rusqlite::Error>
     {
@@ -20,9 +20,9 @@ impl EntitySqlite<DatabaseSqlite>
     }
 }
 
-impl EntityRepository<DatabaseSqlite> for EntitySqlite<DatabaseSqlite>
+impl EntityRepository<DatabaseAccessSqlite> for EntityRepositorySqlite<DatabaseAccessSqlite>
 {
-    fn insert(&self, database: &DatabaseSqlite, name: &str) -> Result<()>
+    fn insert(&self, database: &DatabaseAccessSqlite, name: &str) -> Result<()>
     {
         database.connection().execute("INSERT INTO entity (name, created_at) VALUES (?1, \
                                         strftime('%s','now'))",
@@ -30,13 +30,13 @@ impl EntityRepository<DatabaseSqlite> for EntitySqlite<DatabaseSqlite>
         Ok(())
     }
 
-    fn remove(&self, database: &DatabaseSqlite, id: i64) -> Result<()>
+    fn remove(&self, database: &DatabaseAccessSqlite, id: i64) -> Result<()>
     {
         database.connection().execute("DELETE FROM entity WHERE id = ?1", [id])?;
         Ok(())
     }
 
-    fn update(&self, database: &DatabaseSqlite, id: i64, data: &EntityData) -> Result<()>
+    fn update(&self, database: &DatabaseAccessSqlite, id: i64, data: &EntityData) -> Result<()>
     {
         #[rustfmt::skip]
         database.connection()
@@ -44,7 +44,7 @@ impl EntityRepository<DatabaseSqlite> for EntitySqlite<DatabaseSqlite>
         Ok(())
     }
 
-    fn search(&self, database: &DatabaseSqlite, id: i64) -> Result<EntityData>
+    fn search(&self, database: &DatabaseAccessSqlite, id: i64) -> Result<EntityData>
     {
         let entity = database.connection()
                              .prepare("SELECT * FROM entity WHERE id = ?1")?

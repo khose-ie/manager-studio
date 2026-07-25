@@ -1,16 +1,16 @@
 use anyhow::Result;
-use ontrack_studio_database::Database;
+use ontrack_studio_database::DatabaseAccess;
 use ontrack_studio_database::repositories::comment::{CommentData, CommentRepository};
 use rusqlite::{Row, params};
 
-use crate::DatabaseSqlite;
+use crate::access::DatabaseAccessSqlite;
 
-pub struct CommentSqlite<DB: Database>
+pub struct CommentRepositorySqlite<A: DatabaseAccess>
 {
-    _marker: std::marker::PhantomData<DB>,
+    _marker: std::marker::PhantomData<A>,
 }
 
-impl CommentSqlite<DatabaseSqlite>
+impl CommentRepositorySqlite<DatabaseAccessSqlite>
 {
     pub fn row_to_data(row: &Row) -> Result<CommentData, rusqlite::Error>
     {
@@ -23,10 +23,10 @@ impl CommentSqlite<DatabaseSqlite>
     }
 }
 
-impl CommentRepository<DatabaseSqlite> for CommentSqlite<DatabaseSqlite>
+impl CommentRepository<DatabaseAccessSqlite> for CommentRepositorySqlite<DatabaseAccessSqlite>
 {
-    fn insert(&self, database: &DatabaseSqlite, entity_type: i64, entity_id: i64, content: &str,
-              author: i64)
+    fn insert(&self, database: &DatabaseAccessSqlite, entity_type: i64, entity_id: i64,
+              content: &str, author: i64)
               -> Result<()>
     {
         #[rustfmt::skip]
@@ -36,13 +36,13 @@ impl CommentRepository<DatabaseSqlite> for CommentSqlite<DatabaseSqlite>
         Ok(())
     }
 
-    fn remove(&self, database: &DatabaseSqlite, id: i64) -> Result<()>
+    fn remove(&self, database: &DatabaseAccessSqlite, id: i64) -> Result<()>
     {
         database.connection().execute("DELETE FROM comment WHERE id = ?1", [id])?;
         Ok(())
     }
 
-    fn update(&self, database: &DatabaseSqlite, id: i64, data: &CommentData) -> Result<()>
+    fn update(&self, database: &DatabaseAccessSqlite, id: i64, data: &CommentData) -> Result<()>
     {
         #[rustfmt::skip]
         database.connection()
@@ -51,7 +51,7 @@ impl CommentRepository<DatabaseSqlite> for CommentSqlite<DatabaseSqlite>
         Ok(())
     }
 
-    fn search(&self, database: &DatabaseSqlite, id: i64) -> Result<CommentData>
+    fn search(&self, database: &DatabaseAccessSqlite, id: i64) -> Result<CommentData>
     {
         let comment = database.connection()
                               .prepare("SELECT * FROM comment WHERE id = ?1")?
@@ -59,7 +59,7 @@ impl CommentRepository<DatabaseSqlite> for CommentSqlite<DatabaseSqlite>
         Ok(comment)
     }
 
-    fn select(&self, database: &DatabaseSqlite) -> Result<Vec<CommentData>>
+    fn select(&self, database: &DatabaseAccessSqlite) -> Result<Vec<CommentData>>
     {
         let mut comments = Vec::new();
         let mut statement = database.connection().prepare("SELECT * FROM comment")?;

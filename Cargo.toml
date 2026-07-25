@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
     "common",
+    "configuration",
     "database/database",
     "database/database-sqlite",
     "view/webview-svelte/src-tauri",

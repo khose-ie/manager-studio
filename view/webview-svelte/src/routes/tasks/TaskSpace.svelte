@@ -2,10 +2,13 @@
     import DropdownButton from "$lib/components/DropdownButton.svelte";
     import DropdownSelection from "$lib/components/DropdownSelection.svelte";
     import DropdownMultipleSelection from "$lib/components/DropdownMultipleSelection.svelte";
-    import TopicTable from "./TopicTable.svelte";
-    import Topic from "./[id]/Topic.svelte";
+    import TaskTable from "./TaskTable.svelte";
+    import Task from "./[id]/Task.svelte";
+    import { tasksList } from "$lib/api";
+
+    let { tasks = [] } = $props();
 </script>
-{#key 'main-list'}
+
 <div class="ui grid">
     <div class="row">
         <div class="two wide column">
@@ -98,26 +101,43 @@
         <div class="eight wide column">
             <DropdownMultipleSelection
                 color="teal"
-                fluidable 
+                fluidable
                 searchable
                 switchColor
                 showItemIcon
-
-                                items={[
-                    { text: "To do", color: "gray", icon: "fa-solid fa-user", image: "https://fomantic-ui.com/images/avatar/small/jenny.jpg", },
-                    { text: "Not Ready", color: "green", icon: "fa-solid fa-filter", image: "https://fomantic-ui.com/images/avatar/small/jenny.jpg", },
-                    { text: "In Progress", color: "blue", icon: "fa-solid fa-sort", image: "https://fomantic-ui.com/images/avatar/small/elliot.jpg", },
-                    { text: "Closed", color: "red", icon: "fa-solid fa-sort", image: "https://fomantic-ui.com/images/avatar/small/elliot.jpg", },
+                items={[
+                    {
+                        text: "To do",
+                        color: "gray",
+                        icon: "fa-solid fa-user",
+                        image: "https://fomantic-ui.com/images/avatar/small/jenny.jpg",
+                    },
+                    {
+                        text: "Not Ready",
+                        color: "green",
+                        icon: "fa-solid fa-filter",
+                        image: "https://fomantic-ui.com/images/avatar/small/jenny.jpg",
+                    },
+                    {
+                        text: "In Progress",
+                        color: "blue",
+                        icon: "fa-solid fa-sort",
+                        image: "https://fomantic-ui.com/images/avatar/small/elliot.jpg",
+                    },
+                    {
+                        text: "Closed",
+                        color: "red",
+                        icon: "fa-solid fa-sort",
+                        image: "https://fomantic-ui.com/images/avatar/small/elliot.jpg",
+                    },
                 ]}
-/>
+            />
         </div>
     </div>
 
     <div class="row">
         <div class="column">
-            <TopicTable />
+            <TaskTable datas={tasks} />
         </div>
     </div>
 </div>
-{/key}
-<!-- <Topic/> -->

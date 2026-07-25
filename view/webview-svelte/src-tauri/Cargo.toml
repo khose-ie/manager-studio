@@ -25,6 +25,7 @@ serde_json = "1"
 anyhow = "1"
 rusqlite = { version = "0.38", features = ["bundled"] }
 ontrack_studio_common = { path = "../../../common" }
+ontrack_studio_configuration = { path = "../../../configuration" }
 ontrack_studio_database = { path = "../../../database/database" }
 ontrack_studio_database_sqlite = { path = "../../../database/database-sqlite" }
 

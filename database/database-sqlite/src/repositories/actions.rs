@@ -1,18 +1,18 @@
 use anyhow::Result;
 use ontrack_studio_common::action::ActionStatus;
 use ontrack_studio_common::entity::Entity;
-use ontrack_studio_database::Database;
+use ontrack_studio_database::{ DatabaseAccess};
 use ontrack_studio_database::repositories::actions::{ActionData, ActionRepository};
 use rusqlite::{Row, params};
 
-use crate::DatabaseSqlite;
+use crate::access::DatabaseAccessSqlite;
 
-pub struct ActionSqlite<DB: Database>
+pub struct ActionSqlite<A: DatabaseAccess>
 {
-    _marker: std::marker::PhantomData<DB>,
+    _marker: std::marker::PhantomData<A>,
 }
 
-impl ActionSqlite<DatabaseSqlite>
+impl ActionSqlite<DatabaseAccessSqlite>
 {
     pub fn row_to_data(row: &Row) -> Result<ActionData, rusqlite::Error>
     {
@@ -29,9 +29,9 @@ impl ActionSqlite<DatabaseSqlite>
     }
 }
 
-impl ActionRepository<DatabaseSqlite> for ActionSqlite<DatabaseSqlite>
+impl ActionRepository<DatabaseAccessSqlite> for ActionSqlite<DatabaseAccessSqlite>
 {
-    fn insert(&self, database: &DatabaseSqlite, entity: Entity, comment_id: i64, summary: &str,
+    fn insert(&self, database: &DatabaseAccessSqlite, entity: Entity, comment_id: i64, summary: &str,
               assign_member_id: i64)
               -> Result<()>
     {
@@ -42,13 +42,13 @@ impl ActionRepository<DatabaseSqlite> for ActionSqlite<DatabaseSqlite>
         Ok(())
     }
 
-    fn remove(&self, database: &DatabaseSqlite, id: i64) -> Result<()>
+    fn remove(&self, database: &DatabaseAccessSqlite, id: i64) -> Result<()>
     {
         database.connection().execute("DELETE FROM actions WHERE id = ?1", [id])?;
         Ok(())
     }
 
-    fn update(&self, database: &DatabaseSqlite, id: i64, data: &ActionData) -> Result<()>
+    fn update(&self, database: &DatabaseAccessSqlite, id: i64, data: &ActionData) -> Result<()>
     {
         #[rustfmt::skip]
         database.connection().execute(
@@ -57,7 +57,7 @@ impl ActionRepository<DatabaseSqlite> for ActionSqlite<DatabaseSqlite>
         Ok(())
     }
 
-    fn search(&self, database: &DatabaseSqlite, id: i64) -> Result<ActionData>
+    fn search(&self, database: &DatabaseAccessSqlite, id: i64) -> Result<ActionData>
     {
         let task = database.connection()
                            .prepare("SELECT * FROM actions WHERE id = ?1")?
@@ -65,7 +65,7 @@ impl ActionRepository<DatabaseSqlite> for ActionSqlite<DatabaseSqlite>
         Ok(task)
     }
 
-    fn select(&self, database: &DatabaseSqlite) -> Result<Vec<ActionData>>
+    fn select(&self, database: &DatabaseAccessSqlite) -> Result<Vec<ActionData>>
     {
         let mut tasks = Vec::new();
         let mut statement = database.connection().prepare("SELECT * FROM actions")?;
@@ -77,7 +77,7 @@ impl ActionRepository<DatabaseSqlite> for ActionSqlite<DatabaseSqlite>
         Ok(tasks)
     }
 
-    fn select_by_entity(&self, database: &DatabaseSqlite, entity: Entity) -> Result<Vec<ActionData>>
+    fn select_by_entity(&self, database: &DatabaseAccessSqlite, entity: Entity) -> Result<Vec<ActionData>>
     {
         let mut tasks = Vec::new();
         let mut statement =
@@ -91,7 +91,7 @@ impl ActionRepository<DatabaseSqlite> for ActionSqlite<DatabaseSqlite>
         Ok(tasks)
     }
 
-    fn select_by_comment(&self, database: &DatabaseSqlite, comment_id: i64)
+    fn select_by_comment(&self, database: &DatabaseAccessSqlite, comment_id: i64)
                          -> Result<Vec<ActionData>>
     {
         let mut tasks = Vec::new();
@@ -105,7 +105,7 @@ impl ActionRepository<DatabaseSqlite> for ActionSqlite<DatabaseSqlite>
         Ok(tasks)
     }
 
-    fn select_by_assigned_member(&self, database: &DatabaseSqlite, assign_member_id: i64)
+    fn select_by_assigned_member(&self, database: &DatabaseAccessSqlite, assign_member_id: i64)
                                  -> Result<Vec<ActionData>>
     {
         let mut tasks = Vec::new();
@@ -118,7 +118,7 @@ impl ActionRepository<DatabaseSqlite> for ActionSqlite<DatabaseSqlite>
         Ok(tasks)
     }
 
-    fn select_open(&self, database: &DatabaseSqlite) -> Result<Vec<ActionData>>
+    fn select_open(&self, database: &DatabaseAccessSqlite) -> Result<Vec<ActionData>>
     {
         let mut tasks = Vec::new();
         let mut statement =
@@ -132,7 +132,7 @@ impl ActionRepository<DatabaseSqlite> for ActionSqlite<DatabaseSqlite>
         Ok(tasks)
     }
 
-    fn select_open_by_entity(&self, database: &DatabaseSqlite, entity: Entity)
+    fn select_open_by_entity(&self, database: &DatabaseAccessSqlite, entity: Entity)
                              -> Result<Vec<ActionData>>
     {
         let mut tasks = Vec::new();
@@ -148,7 +148,7 @@ impl ActionRepository<DatabaseSqlite> for ActionSqlite<DatabaseSqlite>
         Ok(tasks)
     }
 
-    fn select_open_by_assigned_member(&self, database: &DatabaseSqlite, assign_member_id: i64)
+    fn select_open_by_assigned_member(&self, database: &DatabaseAccessSqlite, assign_member_id: i64)
                                       -> Result<Vec<ActionData>>
     {
         let mut tasks = Vec::new();
@@ -164,7 +164,7 @@ impl ActionRepository<DatabaseSqlite> for ActionSqlite<DatabaseSqlite>
         Ok(tasks)
     }
 
-    fn select_closed(&self, database: &DatabaseSqlite) -> Result<Vec<ActionData>>
+    fn select_closed(&self, database: &DatabaseAccessSqlite) -> Result<Vec<ActionData>>
     {
         let mut tasks = Vec::new();
         let mut statement =

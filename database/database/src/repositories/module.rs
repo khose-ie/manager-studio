@@ -1,6 +1,6 @@
 use anyhow::Result;
 
-use crate::Database;
+use crate::DatabaseAccess;
 
 pub struct ModuleData
 {
@@ -9,10 +9,10 @@ pub struct ModuleData
     pub created_at: i64,
 }
 
-pub trait ModuleRepository<DB: Database>
+pub trait ModuleRepository<A: DatabaseAccess>
 {
-    fn insert(&self, database: &DB, name: &str) -> Result<()>;
-    fn remove(&self, database: &DB, id: i64) -> Result<()>;
-    fn search(&self, database: &DB, id: i64) -> Result<ModuleData>;
-    fn select(&self, database: &DB) -> Result<Vec<ModuleData>>;
+    fn insert(&self, database: &A, name: &str) -> Result<()>;
+    fn remove(&self, database: &A, id: i64) -> Result<()>;
+    fn search(&self, database: &A, id: i64) -> Result<ModuleData>;
+    fn select(&self, database: &A) -> Result<Vec<ModuleData>>;
 }

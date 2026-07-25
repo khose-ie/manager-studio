@@ -1,3 +1,17 @@
+#[derive(serde::Serialize)]
+pub struct TaskData
+{
+    pub id: i64,
+    pub summary: String,
+    pub description: Option<String>,
+    pub assign_member_id: Option<i64>,
+    pub priority: i64,
+    pub status: i64,
+    pub due_date: Option<i64>,
+    pub created_at: i64,
+    pub updated_at: i64,
+}
+
 #[derive(Debug)]
 #[derive(Clone, Copy)]
 #[derive(PartialEq, Eq)]
@@ -114,7 +128,7 @@ impl TaskPriority
             Self::Low => "Low",
             Self::Medium => "Medium",
             Self::High => "High",
-            Self::Highest => "Highest",
+            Self::Highest => "Critical",
         }
     }
 }

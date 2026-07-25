@@ -1,7 +1,7 @@
 use anyhow::Result;
 use ontrack_studio_common::entity::{Entity, LinkRelation};
 
-use crate::Database;
+use crate::DatabaseAccess;
 
 pub struct EntityLinkData
 {
@@ -14,11 +14,11 @@ pub struct EntityLinkData
     pub created_at: i64,
 }
 
-pub trait EntityLinkRepository<DB: Database>
+pub trait EntityLinkRepository<A: DatabaseAccess>
 {
-    fn insert(&self, database: &DB, source: Entity, target: Entity, relation: LinkRelation)
+    fn insert(&self, database: &A, source: Entity, target: Entity, relation: LinkRelation)
               -> Result<()>;
-    fn remove(&self, database: &DB, id: i64) -> Result<()>;
-    fn search(&self, database: &DB, id: i64) -> Result<EntityLinkData>;
-    fn select(&self, database: &DB) -> Result<Vec<EntityLinkData>>;
+    fn remove(&self, database: &A, id: i64) -> Result<()>;
+    fn search(&self, database: &A, id: i64) -> Result<EntityLinkData>;
+    fn select(&self, database: &A) -> Result<Vec<EntityLinkData>>;
 }
