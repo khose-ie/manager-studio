@@ -6,6 +6,12 @@
 
 # Temp database files
 *.db
+*.database
+*.database-shm
+*.database-wal
+
+# Temp config files
+*.settings.toml
 
 # 
 view/webview-leptos
