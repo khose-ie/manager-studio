@@ -14,8 +14,11 @@ pub trait Database: Send + Sync
 
     fn version(&self) -> Result<DatabaseVersion>;
 
-    fn tasks(&self) -> &dyn repositories::TaskRepository;
-    fn members(&self) -> &dyn repositories::MemberRepository;
+    fn members(&self) -> &dyn repositories::MemberRepo;
+    fn tasks(&self) -> &dyn repositories::TaskRepo;
+    fn task_comments(&self) -> &dyn repositories::TaskCommentRepo;
+    fn task_actions(&self) -> &dyn repositories::TaskActionRepo;
+    fn task_activities(&self) -> &dyn repositories::TaskActivityRepo;
 }
 
 pub struct DatabaseVersion

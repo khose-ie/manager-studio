@@ -65,37 +65,50 @@ CREATE TABLE IF NOT EXISTS tasks (
     FOREIGN KEY(assign_member_id) REFERENCES members(id)
 );
 
-CREATE TABLE IF NOT EXISTS comments (
+CREATE TABLE IF NOT EXISTS tasks_comments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    entity_id INTEGER NOT NULL,
-    entity_type TEXT NOT NULL, -- task/risk/feature/issue
+    task_id INTEGER NOT NULL,
     content TEXT NOT NULL,
     author INTEGER NOT NULL,
     created_at INTEGER NOT NULL,
-    -- FOREIGN KEY(entity_type) REFERENCES entity(id),
+    updated_at INTEGER NOT NULL,
+    FOREIGN KEY(task_id) REFERENCES tasks(id),
     FOREIGN KEY(author) REFERENCES members(id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_comment_entity ON comments(entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS idx_tasks_comments_task ON tasks_comments(task_id);
 
-CREATE TABLE IF NOT EXISTS actions (
+CREATE TABLE IF NOT EXISTS tasks_actions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER NOT NULL,
+    comment_id INTEGER NOT NULL,
     summary TEXT NOT NULL,
     assign_member_id INTEGER NOT NULL,
-    status INTEGER NOT NULL,
+    closed INTEGER NOT NULL CHECK (closed IN (0, 1)),
     due_date INTEGER NOT NULL,
-    entity_id INTEGER NOT NULL,
-    entity_type TEXT NOT NULL, -- task/risk/feature/issue
-    comment_id INTEGER NOT NULL, -- see comments(id)
+    remark TEXT,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
-    -- FOREIGN KEY(entity_type) REFERENCES entity(id),
     FOREIGN KEY(assign_member_id) REFERENCES members(id),
-    FOREIGN KEY(comment_id) REFERENCES comments(id)
+    FOREIGN KEY(task_id) REFERENCES tasks(id),
+    FOREIGN KEY(comment_id) REFERENCES tasks_comments(id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_actions_parent ON actions(entity_type, entity_id);
-CREATE INDEX IF NOT EXISTS idx_actions_assign_member ON actions(assign_member_id);
+CREATE INDEX IF NOT EXISTS idx_tasks_actions_task ON tasks_actions(task_id);
+CREATE INDEX IF NOT EXISTS idx_tasks_actions_comment ON tasks_actions(comment_id);
+CREATE INDEX IF NOT EXISTS idx_tasks_actions_assign_member ON tasks_actions(assign_member_id);
+
+CREATE TABLE IF NOT EXISTS tasks_activities (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER NOT NULL,
+    member_id INTEGER NOT NULL,
+    field TEXT NOT NULL, -- assign_member_id/priority/status/due_date
+    old_value INTEGER NOT NULL,
+    new_value INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY(task_id) REFERENCES tasks(id),
+    FOREIGN KEY(member_id) REFERENCES members(id)
+);
 
 -- CREATE TABLE IF NOT EXISTS entity_relation (
 --     id INTEGER PRIMARY KEY AUTOINCREMENT,

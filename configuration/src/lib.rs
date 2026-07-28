@@ -1,7 +1,7 @@
 use std::fs::{exists, write};
 use std::ops::Not;
 
-use anyhow::{Ok, Result, anyhow};
+use anyhow::{Ok, Result};
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize)]

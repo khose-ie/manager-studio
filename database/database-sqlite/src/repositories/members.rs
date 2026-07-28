@@ -1,87 +1,139 @@
 use std::sync::{Arc, Mutex};
 
-use anyhow::Result;
-use ontrack_studio_common::member::MemberData;
-use ontrack_studio_database::repositories::MemberRepository;
+use anyhow::{Result, anyhow};
+use ontrack_studio_common::data::MemberData;
+use ontrack_studio_database::repositories::MemberRepo;
 use rusqlite::{Connection, Row, params};
 
-pub struct MemberRepositorySqlite
+pub struct MemberRepoSqlite
 {
     connection: Arc<Mutex<Connection>>,
 }
 
-impl MemberRepositorySqlite
+impl MemberRepoSqlite
 {
     pub fn new(connection: Arc<Mutex<Connection>>) -> Self { Self { connection } }
 
     pub fn row_to_data(row: &Row) -> Result<MemberData, rusqlite::Error>
     {
-        Ok(MemberData { id: row.get("id")?,
-                        name: row.get("name")?,
-                        role: row.get("role")?,
-                        avatar: row.get("avatar")?,
-                        active: row.get("active")?,
-                        active_due_date: row.get("active_due_date")?,
-                        created_at: row.get("created_at")?,
-                        updated_at: row.get("updated_at")? })
+        Ok(MemberData { id: row.get(MemberData::id_name())?,
+                        name: row.get(MemberData::name_name())?,
+                        role: row.get(MemberData::role_name())?,
+                        avatar: row.get(MemberData::avatar_name())?,
+                        active: row.get(MemberData::active_name())?,
+                        active_due_date: row.get(MemberData::active_due_date_name())?,
+                        created_at: row.get(MemberData::created_at_name())?,
+                        updated_at: row.get(MemberData::updated_at_name())? })
     }
 }
 
-impl MemberRepository for MemberRepositorySqlite
+impl MemberRepo for MemberRepoSqlite
 {
-    fn create(&self, name: &str) -> Result<()>
+    fn create(&self, name: &str) -> Result<i64>
     {
+        let name_name = MemberData::name_name();
+        let active_name = MemberData::active_name();
+        let available_name = MemberData::available_name();
+        let created_at_name = MemberData::created_at_name();
+        let updated_at_name = MemberData::updated_at_name();
+
+        #[rustfmt::skip]
+        let statements = format!(
+            "INSERT INTO members ({name_name}, {active_name}, {available_name}, {created_at_name}, {updated_at_name}) \
+             VALUES (?1, 1, 1, strftime('%s','now'), strftime('%s','now'))"
+        );
+
+        let connection =
+            self.connection.lock().map_err(|_| anyhow!("Database can't be locked."))?;
+
+        connection.execute(&statements, &[name])?;
+        Ok(connection.last_insert_rowid())
+    }
+
+    fn delete(&self, id: i64) -> Result<()>
+    {
+        let id_name = MemberData::id_name();
+        let available_name = MemberData::available_name();
+        let updated_at_name = MemberData::updated_at_name();
+
+        #[rustfmt::skip]
+        let statements = 
+            format!("UPDATE members SET {available_name} = 0, {updated_at_name} = strftime('%s','now') \
+                    WHERE {id_name} = ?1");
+
+        self.connection
+            .lock()
+            .map_err(|_| anyhow!("Database can't be locked."))?
+            .execute(&statements, params![id])?;
+        Ok(())
+    }
+
+    fn update(&self, id: i64, name: &str, role: Option<&str>, avatar: Option<&str>) -> Result<()>
+    {
+        let id_name = MemberData::id_name();
+        let name_name = MemberData::name_name();
+        let role_name = MemberData::role_name();
+        let avatar_name = MemberData::avatar_name();
+        let updated_at_name = MemberData::updated_at_name();
+
+        #[rustfmt::skip]
+        let statements = 
+            format!("UPDATE members SET {name_name} = ?1, {role_name} = ?2, {avatar_name} = ?3, \
+                    {updated_at_name} = strftime('%s','now') WHERE {id_name} = ?4");
+
         #[rustfmt::skip]
         self.connection
             .lock()
-            .map_err(|_| anyhow::anyhow!("Database can't be locked."))?
-            .execute("INSERT INTO members (name, active, available, created_at, updated_at) VALUES (?1, 1, 1, strftime('%s','now'), strftime('%s','now'))",
-                     &[name])?;
+            .map_err(|_| anyhow!("Database can't be locked."))?
+            .execute(&statements, params![name, role, avatar, id])?;
         Ok(())
     }
 
-    fn remove(&self, id: i64) -> Result<()>
+    fn update_active(&self, id: i64, active: bool, active_due_date: Option<i64>) -> Result<()>
     {
+        let id_name = MemberData::id_name();
+        let active_name = MemberData::active_name();
+        let active_due_date_name = MemberData::active_due_date_name();
+        let updated_at_name = MemberData::updated_at_name();
+
         #[rustfmt::skip]
+        let statements = 
+            format!("UPDATE members SET {active_name} = ?1, {active_due_date_name} = ?2, \
+                    {updated_at_name} = strftime('%s','now') WHERE {id_name} = ?3");
+
         self.connection
             .lock()
-            .map_err(|_| anyhow::anyhow!("Database can't be locked."))?
-            .execute("UPDATE members SET available = 0, updated_at = strftime('%s','now') WHERE id = ?1",
-                     params![id])?;
+            .map_err(|_| anyhow!("Database can't be locked."))?
+            .execute(&statements, params![active, active_due_date, id])?;
         Ok(())
     }
 
-    fn update(&self, id: i64, data: &MemberData) -> Result<()>
+    fn itemize(&self) -> Result<Vec<MemberData>>
     {
-        #[rustfmt::skip]
-        self.connection
-            .lock().map_err(|_| anyhow::anyhow!("Database can't be locked."))?
-            .execute("UPDATE members SET name = ?1, role = ?2, avatar = ?3, active = ?4, active_due_date = ?5, updated_at = strftime('%s','now') WHERE id = ?6",
-                     params![&data.name, &data.role, &data.avatar, data.active, data.active_due_date, id])?;
-        Ok(())
-    }
+        let available_name = MemberData::available_name();
+        let statements = format!("SELECT * FROM members WHERE {available_name} = 1");
 
-    fn search(&self, id: i64) -> Result<MemberData>
-    {
-        #[rustfmt::skip]
-        let member =
-            self.connection
-                    .lock().map_err(|_| anyhow::anyhow!("Database can't be locked."))?
-                    .prepare("SELECT * FROM members WHERE id = ?1")?
-                    .query_row([id], |row| Self::row_to_data(row))?;
-        Ok(member)
-    }
-
-    fn list(&self) -> Result<Vec<MemberData>>
-    {
         let mut members = Vec::new();
         let connection =
-            self.connection.lock().map_err(|_| anyhow::anyhow!("Database can't be locked."))?;
+            self.connection.lock().map_err(|_| anyhow!("Database can't be locked."))?;
 
-        connection.prepare("SELECT * FROM members WHERE available = 1")?
+        connection.prepare(&statements)?
                   .query_map([], |row| Self::row_to_data(row))?
                   .for_each(|x| x.map_or((), |member| members.push(member)));
 
         Ok(members)
+    }
+
+    fn retrieve(&self, id: i64) -> Result<MemberData>
+    {
+        let id_name = MemberData::id_name();
+        let statements = format!("SELECT * FROM members WHERE {id_name} = ?1");
+
+        let member = self.connection
+                         .lock()
+                         .map_err(|_| anyhow!("Database can't be locked."))?
+                         .prepare(&statements)?
+                         .query_row([id], |row| Self::row_to_data(row))?;
+        Ok(member)
     }
 }
