@@ -14,7 +14,7 @@ impl TaskTrackableFields
     {
         match self
         {
-            Self::AssignMemberId => TaskData::assign_member_id_name(),
+            Self::AssignMemberId => TaskData::assignee_name(),
             Self::Priority => TaskData::priority_name(),
             Self::Status => TaskData::status_name(),
             Self::DueDate => TaskData::due_date_name(),
@@ -28,7 +28,7 @@ impl From<&str> for TaskTrackableFields
     {
         match value
         {
-            v if v == TaskData::assign_member_id_name() => Self::AssignMemberId,
+            v if v == TaskData::assignee_name() => Self::AssignMemberId,
             v if v == TaskData::priority_name() => Self::Priority,
             v if v == TaskData::status_name() => Self::Status,
             v if v == TaskData::due_date_name() => Self::DueDate,

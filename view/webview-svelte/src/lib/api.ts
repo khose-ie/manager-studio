@@ -8,102 +8,90 @@ export function isTauriAvailable(): boolean {
 
 const MOCK_KEY = '__ontrack_mock_topics__';
 
-// function loadMockTopics(): any[] {
-//   try {
-//     const raw = localStorage.getItem(MOCK_KEY);
-//     if (!raw) return [];
-//     return JSON.parse(raw || '[]');
-//   } catch (e) {
-//     console.warn('Failed to load mock topics', e);
-//     return [];
-//   }
-// }
-
-// function saveMockTopics(topics: any[]) {
-//   try {
-//     localStorage.setItem(MOCK_KEY, JSON.stringify(topics));
-//   } catch (e) {
-//     console.warn('Failed to save mock topics', e);
-//   }
-// }
-
-// export const listMembers = (): Promise<any[]> => {
-//   if (isTauriAvailable()) {
-//     return tauriInvoke('list_members') as Promise<any[]>;
-//   }
-//   return Promise.resolve([] as any[]);
-// };
-
-// export const addMember = (name: string, role: string): Promise<void> => {
-//   if (isTauriAvailable()) {
-//     return tauriInvoke('add_member', { name, role }) as Promise<void>;
-//   }
-//   return Promise.resolve();
-// };
-
-// export const removeMember = (id: number): Promise<void> => {
-//   if (isTauriAvailable()) {
-//     return tauriInvoke('remove_member', { id }) as Promise<void>;
-//   }
-//   return Promise.resolve();
-// };
-
-// export const listTopics = async (): Promise<any[]> => {
-//   if (isTauriAvailable()) {
-//     return tauriInvoke('list_topics') as Promise<any[]>;
-//   }
-//   return Promise.resolve(loadMockTopics());
-// };
-
-// export const addTopic = async (summary: string): Promise<void> => {
-//   if (isTauriAvailable()) {
-//     return tauriInvoke('add_topic', { summary }) as Promise<void>;
-//   }
-//   // fallback mock implementation for non-tauri dev (e.g. vite preview in browser)
-//   const topics = loadMockTopics();
-//   const id = topics.length ? Math.max(...topics.map((t: any) => t.id || 0)) + 1 : 1;
-//   const newTopic = { id, summary, status: 'open', priority: 'normal', created_at: new Date().toISOString() };
-//   topics.unshift(newTopic);
-//   saveMockTopics(topics);
-//   return Promise.resolve();
-// };
-
 export async function membersCreate(name: string): Promise<void> {
-  return await invoke<void>('members_create', { name });
+  return await invoke<void>('create_member', { name });
+}
+
+export async function membersDelete(id: number): Promise<void> {
+  return await invoke<void>('delete_member', { id });
 }
 
 export async function membersUpdate(id: number, data: MemberData): Promise<void> {
-  return await invoke<void>('members_update', { id, data });
+  return await invoke<void>('update_member', { id, name: data.name, role: data.role, avatar: data.avatar });
 }
 
-export async function membersRemove(id: number): Promise<void> {
-  return await invoke<void>('members_remove', { id });
+export async function membersItemize(): Promise<MemberData[]> {
+  return await invoke<MemberData[]>('itemize_members');
 }
 
-export async function membersSearch(id: number): Promise<MemberData> {
-  return await invoke<MemberData>('members_search', { id });
-}
-
-export async function membersList(): Promise<MemberData[]> {
-  return await invoke<MemberData[]>('members_list');
+export async function membersRetrieve(id: number): Promise<MemberData> {
+  return await invoke<MemberData>('retrieve_member', { id });
 }
 
 export async function tasksCreate(summary: string): Promise<void> {
-  return await invoke<void>('tasks_create', { summary });
+  return await invoke<void>('create_task', { summary });
+}
+
+export async function tasksDelete(id: number): Promise<void> {
+  return await invoke<void>('delete_task', { id });
 }
 
 export async function tasksUpdate(id: number, data: TaskData): Promise<void> {
-  return await invoke<void>('tasks_update', { id, data });
+  return await invoke<void>('update_task', { id, data });
 }
 
-export async function tasksRemove(id: number): Promise<void> {
-  return await invoke<void>('tasks_remove', { id });
+export async function tasksItemize(): Promise<TaskData[]> {
+  return await invoke<TaskData[]>('itemize_tasks');
 }
 
-export async function tasksSearch(id: number): Promise<TaskData> {
-  return await invoke<TaskData>('tasks_search', { id });
+export async function tasksRetrieve(id: number): Promise<TaskData> {
+  return await invoke<TaskData>('retrieve_task', { id });
 }
 
-export async function tasksList(): Promise<TaskData[]> {
-  return await invoke<TaskData[]>('tasks_list');
+export async function taskActivitiesRetrieveByTask(taskId: number): Promise<any[]> {
+  return await invoke<any[]>('retrieve_task_activities_by_task', { taskId });
+}
+
+export async function taskCommentsCreate(taskId: number, content: string, author: number): Promise<void> {
+  return await invoke<void>('create_task_comment', { taskId, content, author });
+}
+
+export async function taskCommentsDelete(commentId: number): Promise<void> {
+  return await invoke<void>('delete_task_comment', { commentId });
+}
+
+export async function taskCommentsUpdate(commentId: number, content: string): Promise<void> {
+  return await invoke<void>('update_task_comment', { commentId, content });
+}
+
+export async function taskCommentsRetrieveByTask(taskId: number): Promise<any[]> {
+  return await invoke<any[]>('retrieve_task_comments_by_task', { taskId });
+}
+
+export async function taskActionsCreate(taskId: number, commentId: number, summary: string, assignee: number, due_date: number): Promise<void> {
+  return await invoke<void>('create_task_action', { taskId, commentId, summary, assignee, due_date });
+}
+
+export async function taskActionsDelete(actionId: number): Promise<void> {
+  return await invoke<void>('delete_task_action', { actionId });
+}
+
+export async function taskActionsUpdate(actionId: number, summary: string, assignee: number, due_date: number): Promise<void> {
+  return await invoke<void>('update_task_action', { actionId, summary, assignee, due_date });
+}
+
+export async function taskActionsToClose(actionId: number, remark: string): Promise<void> {
+  return await invoke<void>('update_task_action_to_close', { actionId, remark });
+}
+
+export async function taskActionsToReopen(actionId: number, remark: string): Promise<void> {
+  return await invoke<void>('update_task_action_to_reopen', { actionId, remark });
+}
+
+export async function taskActionsRetrieveByTask(taskId: number): Promise<any[]> {
+  return await invoke<any[]>('retrieve_task_actions_by_task', { taskId });
+}
+
+export async function taskActionsRetrieveByComment(commentId: number): Promise<any[]> {
+  return await invoke<any[]>('retrieve_task_actions_by_comment', { commentId });
 }

@@ -8,17 +8,17 @@ CREATE TABLE IF NOT EXISTS feature (
     description TEXT,
     status INTEGER NOT NULL,
     priority INTEGER,
-    assign_member_id INTEGER,
+    assignee INTEGER,
     story_id INTEGER,
     release_id INTEGER,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
-    FOREIGN KEY(assign_member_id) REFERENCES member(id)
+    FOREIGN KEY(assignee) REFERENCES member(id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_feature_story ON feature(story_id);
 CREATE INDEX IF NOT EXISTS idx_feature_release ON feature(release_id);
-CREATE INDEX IF NOT EXISTS idx_feature_assign_member ON feature(assign_member_id);
+CREATE INDEX IF NOT EXISTS idx_feature_assign_member ON feature(assignee);
 
 CREATE TABLE IF NOT EXISTS story (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -33,13 +33,13 @@ CREATE TABLE IF NOT EXISTS issue (
     description TEXT,
     status INTEGER NOT NULL,
     priority INTEGER,
-    assign_member_id INTEGER,
+    assignee INTEGER,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
-    FOREIGN KEY(assign_member_id) REFERENCES member(id)
+    FOREIGN KEY(assignee) REFERENCES member(id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_issue_assign_member ON issue(assign_member_id);
+CREATE INDEX IF NOT EXISTS idx_issue_assign_member ON issue(assignee);
 
 CREATE TABLE IF NOT EXISTS release (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -124,8 +124,8 @@ CREATE TABLE IF NOT EXISTS risk (
     description TEXT,
     influence TEXT,
     occurrence_rate INTEGER,
-    assign_member_id INTEGER,
+    assignee INTEGER,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
-    FOREIGN KEY(assign_member_id) REFERENCES member(id)
+    FOREIGN KEY(assignee) REFERENCES member(id)
 );

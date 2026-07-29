@@ -38,7 +38,7 @@ pub struct TaskData
     pub id: i64,
     pub summary: String,
     pub description: Option<String>,
-    pub assign_member_id: Option<i64>,
+    pub assignee: Option<i64>,
     pub priority: i64,
     pub status: i64,
     pub due_date: Option<i64>,
@@ -54,7 +54,7 @@ impl TaskData
 
     pub const fn description_name() -> &'static str { "description" }
 
-    pub const fn assign_member_id_name() -> &'static str { "assign_member_id" }
+    pub const fn assignee_name() -> &'static str { "assignee" }
 
     pub const fn priority_name() -> &'static str { "priority" }
 
@@ -95,13 +95,14 @@ impl TaskCommentData
     pub const fn updated_at_name() -> &'static str { "updated_at" }
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub struct TaskActionData
 {
     pub id: i64,
     pub task_id: i64,
     pub comment_id: i64,
     pub summary: String,
-    pub assign_member_id: i64,
+    pub assignee: i64,
     pub closed: i32,
     pub due_date: i64,
     pub remark: Option<String>,
@@ -119,7 +120,7 @@ impl TaskActionData
 
     pub const fn summary_name() -> &'static str { "summary" }
 
-    pub const fn assign_member_id_name() -> &'static str { "assign_member_id" }
+    pub const fn assignee_name() -> &'static str { "assignee" }
 
     pub const fn closed_name() -> &'static str { "closed" }
 
@@ -137,10 +138,9 @@ pub struct TaskActivityData
 {
     pub id: i64,
     pub task_id: i64,
-    pub member_id: i64,
     pub field: String,
-    pub old_value: i64,
-    pub new_value: i64,
+    pub old_value: Option<i64>,
+    pub new_value: Option<i64>,
     pub created_at: i64,
 }
 
@@ -149,8 +149,6 @@ impl TaskActivityData
     pub const fn id_name() -> &'static str { "id" }
 
     pub const fn task_id_name() -> &'static str { "task_id" }
-
-    pub const fn member_id_name() -> &'static str { "member_id" }
 
     pub const fn field_name() -> &'static str { "field" }
 

@@ -23,7 +23,7 @@ export interface TaskData {
     id: number;
     summary: string;
     description: string | null;
-    assign_member_id: number | null;
+    assignee: number | null;
     priority: number;
     status: number;
     due_date: number | null;

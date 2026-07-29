@@ -1,4 +1,4 @@
-import { tasksList } from "$lib/api";
+import { tasksItemize } from "$lib/api";
 
 const dummyMembers = [
     {
@@ -37,7 +37,7 @@ const dummyTasks = [
 
 async function loadTasks() {
     // return dummyTasks;
-    return await tasksList();
+    return await tasksItemize();
 }
 
 async function loadMembers() {

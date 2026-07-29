@@ -6,7 +6,7 @@ export type Topic = {
   description?: string | null;
   status: number;
   priority: number;
-  assign_member_id: number;
+  assignee: number;
   created_at: number;
   updated_at: number;
 };

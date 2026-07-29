@@ -20,7 +20,7 @@ impl TaskRepoSqlite
         Ok(TaskData { id: row.get(TaskData::id_name())?,
                       summary: row.get(TaskData::summary_name())?,
                       description: row.get(TaskData::description_name())?,
-                      assign_member_id: row.get(TaskData::assign_member_id_name())?,
+                      assignee: row.get(TaskData::assignee_name())?,
                       priority: row.get(TaskData::priority_name())?,
                       status: row.get(TaskData::status_name())?,
                       due_date: row.get(TaskData::due_date_name())?,
@@ -34,7 +34,7 @@ impl TaskRepo for TaskRepoSqlite
     fn create(&self, summary: &str) -> Result<i64>
     {
         let summary_name = TaskData::summary_name();
-        let assign_member_id_name = TaskData::assign_member_id_name();
+        let assignee_name = TaskData::assignee_name();
         let priority_name = TaskData::priority_name();
         let status_name = TaskData::status_name();
         let available_name = TaskData::available_name();
@@ -46,7 +46,7 @@ impl TaskRepo for TaskRepoSqlite
 
         #[rustfmt::skip]
         let statements = format!(
-            "INSERT INTO tasks ({summary_name}, {assign_member_id_name}, {priority_name}, {status_name}, {available_name}, {created_at_name}, {updated_at_name}) \
+            "INSERT INTO tasks ({summary_name}, {assignee_name}, {priority_name}, {status_name}, {available_name}, {created_at_name}, {updated_at_name}) \
              VALUES (?1, NULL, ?2, ?3, 1, strftime('%s','now'), strftime('%s','now'))"
         );
 
@@ -71,13 +71,13 @@ impl TaskRepo for TaskRepoSqlite
     }
 
     fn update(&self, id: i64, summary: &str, description: Option<&str>,
-              assign_member_id: Option<i64>, priority: i64, status: i64, due_date: Option<i64>)
+              assignee: Option<i64>, priority: i64, status: i64, due_date: Option<i64>)
               -> Result<()>
     {
         let id_name = TaskData::id_name();
         let summary_name = TaskData::summary_name();
         let description_name = TaskData::description_name();
-        let assign_member_id_name = TaskData::assign_member_id_name();
+        let assignee_name = TaskData::assignee_name();
         let priority_name = TaskData::priority_name();
         let status_name = TaskData::status_name();
         let due_date_name = TaskData::due_date_name();
@@ -85,7 +85,7 @@ impl TaskRepo for TaskRepoSqlite
 
         #[rustfmt::skip]
         let statements = format!(
-            "UPDATE tasks SET {summary_name} = ?1, {description_name} = ?2, {assign_member_id_name} = ?3, \
+            "UPDATE tasks SET {summary_name} = ?1, {description_name} = ?2, {assignee_name} = ?3, \
              {priority_name} = ?4, {status_name} = ?5, {due_date_name} = ?6, \
              {updated_at_name} = strftime('%s','now') WHERE {id_name} = ?7",
         );
@@ -95,7 +95,7 @@ impl TaskRepo for TaskRepoSqlite
             .lock()
             .map_err(|_| anyhow!("Database can't be locked."))?
             .execute(&statements,
-                     params![summary, description, assign_member_id, priority, status, due_date, id])?;
+                     params![summary, description, assignee, priority, status, due_date, id])?;
         Ok(())
     }
 

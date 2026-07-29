@@ -20,7 +20,7 @@ impl TaskActionRepoSqlite
                             task_id: row.get(TaskActionData::task_id_name())?,
                             comment_id: row.get(TaskActionData::comment_id_name())?,
                             summary: row.get(TaskActionData::summary_name())?,
-                            assign_member_id: row.get(TaskActionData::assign_member_id_name())?,
+                            assignee: row.get(TaskActionData::assignee_name())?,
                             closed: row.get(TaskActionData::closed_name())?,
                             due_date: row.get(TaskActionData::due_date_name())?,
                             remark: row.get(TaskActionData::remark_name())?,
@@ -31,21 +31,21 @@ impl TaskActionRepoSqlite
 
 impl TaskActionRepo for TaskActionRepoSqlite
 {
-    fn create(&self, task_id: i64, comment_id: i64, summary: &str, assign_member_id: i64,
+    fn create(&self, task_id: i64, comment_id: i64, summary: &str, assignee: i64,
               due_date: i64)
               -> Result<i64>
     {
         let task_id_name = TaskActionData::task_id_name();
         let comment_id_name = TaskActionData::comment_id_name();
         let summary_name = TaskActionData::summary_name();
-        let assign_member_id_name = TaskActionData::assign_member_id_name();
+        let assignee_name = TaskActionData::assignee_name();
         let due_date_name = TaskActionData::due_date_name();
         let closed_name = TaskActionData::closed_name();
         let created_at_name = TaskActionData::created_at_name();
         let updated_at_name = TaskActionData::updated_at_name();
 
         let statements = format!("INSERT INTO task_actions ({task_id_name}, {comment_id_name}, \
-                                  {summary_name}, {assign_member_id_name}, {due_date_name}, \
+                                  {summary_name}, {assignee_name}, {due_date_name}, \
                                   {closed_name}, {created_at_name}, {updated_at_name}) VALUES \
                                   (?1, ?2, ?3, ?4, ?5, 0, strftime('%s','now'), \
                                   strftime('%s','now'))");
@@ -55,7 +55,7 @@ impl TaskActionRepo for TaskActionRepoSqlite
         connection.execute(&statements, params![task_id,
                                                 comment_id,
                                                 summary,
-                                                assign_member_id,
+                                                assignee,
                                                 due_date])?;
         Ok(connection.last_insert_rowid())
     }
@@ -72,21 +72,21 @@ impl TaskActionRepo for TaskActionRepoSqlite
         Ok(())
     }
 
-    fn update(&self, id: i64, summary: &str, assign_member_id: i64, due_date: i64) -> Result<()>
+    fn update(&self, id: i64, summary: &str, assignee: i64, due_date: i64) -> Result<()>
     {
         let id_name = TaskActionData::id_name();
         let summary_name = TaskActionData::summary_name();
-        let assign_member_id_name = TaskActionData::assign_member_id_name();
+        let assignee_name = TaskActionData::assignee_name();
         let due_date_name = TaskActionData::due_date_name();
 
         let statements = format!("UPDATE task_actions SET {summary_name} = ?1, \
-                                  {assign_member_id_name} = ?2, {due_date_name} = ?3 WHERE \
+                                  {assignee_name} = ?2, {due_date_name} = ?3 WHERE \
                                   {id_name} = ?4");
 
         self.connection
             .lock()
             .map_err(|_| anyhow!("Database can't be locked."))?
-            .execute(&statements, params![summary, assign_member_id, due_date, id])?;
+            .execute(&statements, params![summary, assignee, due_date, id])?;
         Ok(())
     }
 
@@ -167,8 +167,8 @@ impl TaskActionRepo for TaskActionRepoSqlite
 
     fn retrieve_by_assignee(&self, member_id: i64) -> Result<Vec<TaskActionData>>
     {
-        let assign_member_id_name = TaskActionData::assign_member_id_name();
-        let statements = format!("SELECT * FROM task_actions WHERE {assign_member_id_name} = ?1");
+        let assignee_name = TaskActionData::assignee_name();
+        let statements = format!("SELECT * FROM task_actions WHERE {assignee_name} = ?1");
 
         let mut actions = Vec::new();
         let connection =

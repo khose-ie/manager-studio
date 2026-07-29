@@ -1,40 +1,29 @@
-mod members;
-mod tasks;
+// mod members;
+// mod tasks;
+mod commands;
 
 use anyhow::{Result, anyhow};
+use commands::*;
 use ontrack_studio_configuration::Configuration;
 use ontrack_studio_database::{Database, DatabaseVersion};
 use ontrack_studio_database_sqlite::DatabaseSqlite;
-
-use crate::members::{members_create, members_itemize, members_remove, members_retrieve,
-                     members_update};
-use crate::tasks::{tasks_create, tasks_itemize, tasks_remove, tasks_retrieve, tasks_update};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run()
 {
     let mut configuration =
-        Configuration::new("ontrack-studio.settings.toml").expect("Open configuration file \
-                                                                   failure!");
+        Configuration::new("ontrack-studio.settings.toml").expect("Open configuration file failure!");
 
-    #[rustfmt::skip]
-    open_database(configuration.data().databases.current.as_str())
-        .expect("Failed to open database");
+    open_database(configuration.data().databases.current.as_str()).expect("Failed to open database");
 
     #[rustfmt::skip]
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
-            members_create, 
-            members_itemize,
-            members_remove, 
-            members_retrieve, 
-            members_update, 
-            tasks_create, 
-            tasks_itemize, 
-            tasks_remove, 
-            tasks_retrieve, 
-            tasks_update])
+            create_member, delete_member, update_member, retrieve_member, itemize_members,
+            create_task, delete_task, update_task, retrieve_task, itemize_tasks, retrieve_task_activities_by_task, 
+            create_task_comment, delete_task_comment, update_task_comment, retrieve_task_comments_by_task,
+            create_task_action, delete_task_action, update_task_action, update_task_action_to_close, update_task_action_to_reopen,retrieve_task_action_by_task, retrieve_task_action_by_comment])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

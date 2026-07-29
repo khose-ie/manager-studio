@@ -28,7 +28,7 @@ pub async fn tasks_update(id: i64, data: TaskData) -> Result<(), String>
               .update(id,
                       &data.summary,
                       data.description.as_deref(),
-                      data.assign_member_id,
+                      data.assignee,
                       data.priority,
                       data.status,
                       data.due_date)

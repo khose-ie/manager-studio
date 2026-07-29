@@ -1,4 +1,4 @@
-import { membersList } from "$lib/api";
+import { membersItemize } from "$lib/api";
 
 const dummyMembers = [
     {
@@ -25,7 +25,7 @@ const dummyMembers = [
 
 async function loadMembers() {
     // return dummyMembers;
-    return await membersList();
+    return await membersItemize();
 }
 
 export async function load() {
