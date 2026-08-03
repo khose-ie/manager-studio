@@ -1,7 +1,6 @@
 <script>
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
-    import { tasksSearch } from "$lib/api";
     import { ClickEvent } from "$lib/events/clickEvent";
     import Task from "./Task.svelte";
 
@@ -41,5 +40,5 @@
     onclick={() => clickEvent.setInsideClick()}
     onkeydown={(e) => e.key === "Enter" && clickEvent.setInsideClick()}
 >
-    <Task data={data.task} />
+    <Task task={data.task} members={data.members} />
 </div>

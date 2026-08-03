@@ -34,10 +34,9 @@
                 <!-- Avatar -->
                 <td>
                     <span class="ui image label">
-                        <img
-                            src="https://fomantic-ui.com/images/avatar/small/veronika.jpg"
-                            alt={member.name}
-                        />
+                        {#if member.avatar !== null && member.avatar !== undefined}
+                            <img src={member.avatar} alt={member.name} />
+                        {/if}
                         {member.name}
                     </span>
                 </td>

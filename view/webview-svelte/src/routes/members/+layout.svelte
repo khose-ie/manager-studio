@@ -11,14 +11,10 @@
     let createMemberValue = $state("");
 
     /**
-     * @param {any} name
+     * @param {string} name
      */
     function createMember(name) {
-        if (name === "") {
-            return;
-        }
-
-        console.log("Creating member with name:", name);
+        if (name === "") return;
 
         membersCreate(name);
         goto(layout_path, { noScroll: true, invalidateAll: true });
@@ -58,25 +54,26 @@
                     type="text"
                     bind:value={createMemberValue}
                     onkeydown={(e) =>
-                        e.key === "Enter" && (createMember(createMemberValue), (createMemberValue = ""))}
+                        e.key === "Enter" &&
+                        (createMember(createMemberValue), (createMemberValue = ""))}
                 />
                 <button
                     class="ui small teal right labeled icon button"
                     onclick={() => (createMember(createMemberValue), (createMemberValue = ""))}
                     onkeydown={(e) =>
-                        e.key === "Enter" && (createMember(createMemberValue), (createMemberValue = ""))}
+                        e.key === "Enter" &&
+                        (createMember(createMemberValue), (createMemberValue = ""))}
                 >
                     <i class="icon fa-solid fa-plus"></i>
                     Create
                 </button>
             </div>
         </div>
-        <div class="column">
-        </div>
+        <div class="column"></div>
     </div>
     <div class="row">
         <div class="column">
-        <MemberTable members={data.members} />
+            <MemberTable members={data.members} />
         </div>
     </div>
 </div>

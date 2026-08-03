@@ -12,14 +12,6 @@
     import { taskPriority, taskStatus } from "$lib/common/task";
     import { labels } from "$lib/common/labels";
 
-    let url = page.url;
-    let last_url = url.toString().substring(0, url.toString().lastIndexOf("/"));
-
-    $effect(() => {
-        url = page.url;
-        last_url = url.toString().substring(0, url.toString().lastIndexOf("/"));
-    });
-
     let {
         assignees = [
             { text: "Tom", image: "https://fomantic-ui.com/images/avatar/small/tom.jpg" },
@@ -27,17 +19,39 @@
             { text: "Bob", image: "https://fomantic-ui.com/images/avatar/small/tom.jpg" },
         ],
 
-        data = {},
+        task = {},
+        members = [],
     } = $props();
 
     let status = $state({ activeTab: 0 });
+
+    let url = page.url;
+    let last_url = url.toString();
+    let url_changed = false;
+
+    $effect(() => {
+        url = page.url;
+        url.toString() !== last_url.toString() && (url_changed = true);
+        last_url = url.toString();
+    });
 </script>
 
 <Flyout visible>
     <FlyoutHeader>
-        <h3 class="ui header">{data.summary}</h3>
+        <!-- <h3 contentEditable class="ui header">{data.summary}</h3> -->
+        <div
+            class="ui transparent input"
+            style="font-size: 1.5rem; font-weight: bold; width: 100%;"
+        >
+            <input
+                type="text"
+                placeholder="Task Summary"
+                bind:value={task.summary}
+                onkeydown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+            />
+        </div>
         <div class="right float column" style="text-align: right; color: gray;">
-            Created at: {new Date(data.created_at * 1000).toLocaleString('zh-CN')}
+            Created at: {new Date(task.created_at * 1000).toLocaleString("zh-CN")}
         </div>
     </FlyoutHeader>
     <FlyoutContent scrollable>
@@ -51,8 +65,8 @@
                         searchable
                         cancelable
                         showItemImage
-                        selected
-                        selectedIndex={data.assignee}
+                        selected={task.assignee !== null && task.assignee !== undefined}
+                        bind:selectedIndex={task.assignee}
                         items={assignees}
                     />
                     <!-- <input type="text" name="shipping[first-name]" placeholder="First Name" /> -->
@@ -65,7 +79,7 @@
                         searchable
                         showItemIcon
                         selected
-                        selectedIndex={data.priority}
+                        bind:selectedIndex={task.priority}
                         items={taskPriority}
                     />
                     <!-- <input type="text" name="shipping[last-name]" placeholder="Last Name" /> -->
@@ -92,7 +106,7 @@
                         // showMark
                         showItemMark
                         selected
-                        selectedIndex={data.status}
+                        bind:selectedIndex={task.status}
                         items={taskStatus}
                     />
                 </div>
@@ -120,7 +134,7 @@
         </form>
 
         <div class="right float column" style="text-align: right; color: gray;">
-            Updated at: {new Date(data.updated_at * 1000).toLocaleString('zh-CN')}
+            Updated at: {new Date(task.updated_at * 1000).toLocaleString("zh-CN")}
         </div>
 
         <div class="ui top attached tabular menu">

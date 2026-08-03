@@ -1,4 +1,4 @@
-import { tasksSearch } from "$lib/api";
+import { membersItemize, taskActivitiesRetrieveByTask, taskCommentsRetrieveByTask, tasksRetrieve } from "$lib/api";
 
 const dummyTasks = [
     {
@@ -23,13 +23,35 @@ const dummyTasks = [
 
 async function load_task(id: number) {
     // return dummyTasks.find((task) => task.id === id);
-    return await tasksSearch(id);
+    return await tasksRetrieve(id);
+}
+
+async function load_task_comments(id: number) {
+    let comments = await taskCommentsRetrieveByTask(id);
+
+
+
+
+
+
+    return comments;
+}
+
+async function load_task_activities(id: number) {
+    return await taskActivitiesRetrieveByTask(id);
+}
+
+async function load_members() {
+    return await membersItemize();
 }
 
 export async function load({ params }) {
 
     let data = {
-        task: await load_task(parseInt(params.id))
+        task: await load_task(parseInt(params.id)),
+        // taskComments: await load_task_comments(parseInt(params.id)),
+        // taskActivities: await load_task_activities(parseInt(params.id)),
+        members: await load_members()
     }
 
     return data;
