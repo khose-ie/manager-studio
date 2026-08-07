@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use anyhow::{Result, anyhow};
-use ontrack_studio_common::data::TaskActionData;
+use ontrack_studio_common::data::task_action::{TaskActionColumnName, TaskActionData};
 use ontrack_studio_database::repositories::TaskActionRepo;
 use rusqlite::{Connection, Row, params};
 
@@ -16,16 +16,16 @@ impl TaskActionRepoSqlite
 
     pub fn row_to_data(row: &Row) -> Result<TaskActionData, rusqlite::Error>
     {
-        Ok(TaskActionData { id: row.get(TaskActionData::id_name())?,
-                            task_id: row.get(TaskActionData::task_id_name())?,
-                            comment_id: row.get(TaskActionData::comment_id_name())?,
-                            summary: row.get(TaskActionData::summary_name())?,
-                            assignee: row.get(TaskActionData::assignee_name())?,
-                            closed: row.get(TaskActionData::closed_name())?,
-                            due_date: row.get(TaskActionData::due_date_name())?,
-                            remark: row.get(TaskActionData::remark_name())?,
-                            created_at: row.get(TaskActionData::created_at_name())?,
-                            updated_at: row.get(TaskActionData::updated_at_name())? })
+        Ok(TaskActionData { id: row.get(TaskActionColumnName::id())?,
+                            task_id: row.get(TaskActionColumnName::task_id())?,
+                            comment_id: row.get(TaskActionColumnName::comment_id())?,
+                            summary: row.get(TaskActionColumnName::summary())?,
+                            assignee: row.get(TaskActionColumnName::assignee())?,
+                            closed: row.get(TaskActionColumnName::closed())?,
+                            due_date: row.get(TaskActionColumnName::due_date())?,
+                            remark: row.get(TaskActionColumnName::remark())?,
+                            created_at: row.get(TaskActionColumnName::created_at())?,
+                            updated_at: row.get(TaskActionColumnName::updated_at())? })
     }
 }
 
@@ -35,14 +35,14 @@ impl TaskActionRepo for TaskActionRepoSqlite
               due_date: i64)
               -> Result<i64>
     {
-        let task_id_name = TaskActionData::task_id_name();
-        let comment_id_name = TaskActionData::comment_id_name();
-        let summary_name = TaskActionData::summary_name();
-        let assignee_name = TaskActionData::assignee_name();
-        let due_date_name = TaskActionData::due_date_name();
-        let closed_name = TaskActionData::closed_name();
-        let created_at_name = TaskActionData::created_at_name();
-        let updated_at_name = TaskActionData::updated_at_name();
+        let task_id_name = TaskActionColumnName::task_id();
+        let comment_id_name = TaskActionColumnName::comment_id();
+        let summary_name = TaskActionColumnName::summary();
+        let assignee_name = TaskActionColumnName::assignee();
+        let due_date_name = TaskActionColumnName::due_date();
+        let closed_name = TaskActionColumnName::closed();
+        let created_at_name = TaskActionColumnName::created_at();
+        let updated_at_name = TaskActionColumnName::updated_at();
 
         let statements = format!("INSERT INTO task_actions ({task_id_name}, {comment_id_name}, \
                                   {summary_name}, {assignee_name}, {due_date_name}, \
@@ -62,7 +62,7 @@ impl TaskActionRepo for TaskActionRepoSqlite
 
     fn delete(&self, id: i64) -> Result<()>
     {
-        let id_name = TaskActionData::id_name();
+        let id_name = TaskActionColumnName::id();
         let statements = format!("DELETE FROM task_actions WHERE {id_name} = ?1");
 
         self.connection
@@ -74,10 +74,10 @@ impl TaskActionRepo for TaskActionRepoSqlite
 
     fn update(&self, id: i64, summary: &str, assignee: i64, due_date: i64) -> Result<()>
     {
-        let id_name = TaskActionData::id_name();
-        let summary_name = TaskActionData::summary_name();
-        let assignee_name = TaskActionData::assignee_name();
-        let due_date_name = TaskActionData::due_date_name();
+        let id_name = TaskActionColumnName::id();
+        let summary_name = TaskActionColumnName::summary();
+        let assignee_name = TaskActionColumnName::assignee();
+        let due_date_name = TaskActionColumnName::due_date();
 
         let statements = format!("UPDATE task_actions SET {summary_name} = ?1, \
                                   {assignee_name} = ?2, {due_date_name} = ?3 WHERE \
@@ -92,9 +92,9 @@ impl TaskActionRepo for TaskActionRepoSqlite
 
     fn update_to_close(&self, id: i64, remark: Option<&str>) -> Result<()>
     {
-        let id_name = TaskActionData::id_name();
-        let closed_name = TaskActionData::closed_name();
-        let remark_name = TaskActionData::remark_name();
+        let id_name = TaskActionColumnName::id();
+        let closed_name = TaskActionColumnName::closed();
+        let remark_name = TaskActionColumnName::remark();
 
         let statements = format!("UPDATE task_actions SET {closed_name} = 1, {remark_name} = ?1 \
                                   WHERE {id_name} = ?2");
@@ -108,9 +108,9 @@ impl TaskActionRepo for TaskActionRepoSqlite
 
     fn update_to_reopen(&self, id: i64, remark: Option<&str>) -> Result<()>
     {
-        let id_name = TaskActionData::id_name();
-        let closed_name = TaskActionData::closed_name();
-        let remark_name = TaskActionData::remark_name();
+        let id_name = TaskActionColumnName::id();
+        let closed_name = TaskActionColumnName::closed();
+        let remark_name = TaskActionColumnName::remark();
 
         let statements = format!("UPDATE task_actions SET {closed_name} = 0, {remark_name} = ?1 \
                                   WHERE {id_name} = ?2");
@@ -124,7 +124,7 @@ impl TaskActionRepo for TaskActionRepoSqlite
 
     fn retrieve(&self, id: i64) -> Result<TaskActionData>
     {
-        let id_name = TaskActionData::id_name();
+        let id_name = TaskActionColumnName::id();
         let statements = format!("SELECT * FROM task_actions WHERE {id_name} = ?1");
 
         let action = self.connection
@@ -137,7 +137,7 @@ impl TaskActionRepo for TaskActionRepoSqlite
 
     fn retrieve_by_task(&self, task_id: i64) -> Result<Vec<TaskActionData>>
     {
-        let task_id_name = TaskActionData::task_id_name();
+        let task_id_name = TaskActionColumnName::task_id();
         let statements = format!("SELECT * FROM task_actions WHERE {task_id_name} = ?1");
 
         let mut actions = Vec::new();
@@ -152,7 +152,7 @@ impl TaskActionRepo for TaskActionRepoSqlite
 
     fn retrieve_by_comment(&self, comment_id: i64) -> Result<Vec<TaskActionData>>
     {
-        let comment_id_name = TaskActionData::comment_id_name();
+        let comment_id_name = TaskActionColumnName::comment_id();
         let statements = format!("SELECT * FROM task_actions WHERE {comment_id_name} = ?1");
 
         let mut actions = Vec::new();
@@ -167,7 +167,7 @@ impl TaskActionRepo for TaskActionRepoSqlite
 
     fn retrieve_by_assignee(&self, member_id: i64) -> Result<Vec<TaskActionData>>
     {
-        let assignee_name = TaskActionData::assignee_name();
+        let assignee_name = TaskActionColumnName::assignee();
         let statements = format!("SELECT * FROM task_actions WHERE {assignee_name} = ?1");
 
         let mut actions = Vec::new();

@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use anyhow::{Result, anyhow};
-use ontrack_studio_common::data::TaskData;
+use ontrack_studio_common::data::task::{TaskColumn, TaskColumnName, TaskData, TaskUpdateData};
 use ontrack_studio_common::definitions::{TaskPriority, TaskStatus};
 use ontrack_studio_database::repositories::TaskRepo;
 use rusqlite::{Connection, Row, params};
@@ -17,15 +17,15 @@ impl TaskRepoSqlite
 
     pub fn row_to_data(row: &Row) -> Result<TaskData, rusqlite::Error>
     {
-        Ok(TaskData { id: row.get(TaskData::id_name())?,
-                      summary: row.get(TaskData::summary_name())?,
-                      description: row.get(TaskData::description_name())?,
-                      assignee: row.get(TaskData::assignee_name())?,
-                      priority: row.get(TaskData::priority_name())?,
-                      status: row.get(TaskData::status_name())?,
-                      due_date: row.get(TaskData::due_date_name())?,
-                      created_at: row.get(TaskData::created_at_name())?,
-                      updated_at: row.get(TaskData::updated_at_name())? })
+        Ok(TaskData { id: row.get(TaskColumnName::id())?,
+                      summary: row.get(TaskColumnName::summary())?,
+                      description: row.get(TaskColumnName::description())?,
+                      assignee: row.get(TaskColumnName::assignee())?,
+                      priority: row.get(TaskColumnName::priority())?,
+                      status: row.get(TaskColumnName::status())?,
+                      due_date: row.get(TaskColumnName::due_date())?,
+                      created_at: row.get(TaskColumnName::created_at())?,
+                      updated_at: row.get(TaskColumnName::updated_at())? })
     }
 }
 
@@ -33,16 +33,15 @@ impl TaskRepo for TaskRepoSqlite
 {
     fn create(&self, summary: &str) -> Result<i64>
     {
-        let summary_name = TaskData::summary_name();
-        let assignee_name = TaskData::assignee_name();
-        let priority_name = TaskData::priority_name();
-        let status_name = TaskData::status_name();
-        let available_name = TaskData::available_name();
-        let created_at_name = TaskData::created_at_name();
-        let updated_at_name = TaskData::updated_at_name();
+        let summary_name = TaskColumnName::summary();
+        let assignee_name = TaskColumnName::assignee();
+        let priority_name = TaskColumnName::priority();
+        let status_name = TaskColumnName::status();
+        let available_name = TaskColumnName::available();
+        let created_at_name = TaskColumnName::created_at();
+        let updated_at_name = TaskColumnName::updated_at();
 
-        let connection =
-            self.connection.lock().map_err(|_| anyhow!("Database can't be locked."))?;
+        let connection = self.connection.lock().map_err(|_| anyhow!("Database can't be locked."))?;
 
         #[rustfmt::skip]
         let statements = format!(
@@ -58,30 +57,25 @@ impl TaskRepo for TaskRepoSqlite
 
     fn delete(&self, id: i64) -> Result<()>
     {
-        let id_name = TaskData::id_name();
-        let available_name = TaskData::available_name();
+        let id_name = TaskColumnName::id();
+        let available_name = TaskColumnName::available();
 
         let statements = format!("UPDATE tasks SET {available_name} = 0 WHERE {id_name} = ?1");
 
-        self.connection
-            .lock()
-            .map_err(|_| anyhow!("Database can't be locked."))?
-            .execute(&statements, params![id])?;
+        self.connection.lock().map_err(|_| anyhow!("Database can't be locked."))?.execute(&statements, params![id])?;
         Ok(())
     }
 
-    fn update(&self, id: i64, summary: &str, description: Option<&str>,
-              assignee: Option<i64>, priority: i64, status: i64, due_date: Option<i64>)
-              -> Result<()>
+    fn update(&self, id: i64, data: &TaskUpdateData) -> Result<()>
     {
-        let id_name = TaskData::id_name();
-        let summary_name = TaskData::summary_name();
-        let description_name = TaskData::description_name();
-        let assignee_name = TaskData::assignee_name();
-        let priority_name = TaskData::priority_name();
-        let status_name = TaskData::status_name();
-        let due_date_name = TaskData::due_date_name();
-        let updated_at_name = TaskData::updated_at_name();
+        let id_name = TaskColumnName::id();
+        let summary_name = TaskColumnName::summary();
+        let description_name = TaskColumnName::description();
+        let assignee_name = TaskColumnName::assignee();
+        let priority_name = TaskColumnName::priority();
+        let status_name = TaskColumnName::status();
+        let due_date_name = TaskColumnName::due_date();
+        let updated_at_name = TaskColumnName::updated_at();
 
         #[rustfmt::skip]
         let statements = format!(
@@ -95,32 +89,127 @@ impl TaskRepo for TaskRepoSqlite
             .lock()
             .map_err(|_| anyhow!("Database can't be locked."))?
             .execute(&statements,
-                     params![summary, description, assignee, priority, status, due_date, id])?;
+                     params![data.summary, data.description, data.assignee, data.priority, data.status, data.due_date, id])?;
+        Ok(())
+    }
+
+    fn update_column(&self, id: i64, column: &TaskColumn) -> Result<()>
+    {
+        let id_name = TaskColumnName::id();
+        let updated_at_name = TaskColumnName::updated_at();
+
+        match column
+        {
+            TaskColumn::Id(_) => (),
+
+            TaskColumn::Summary(summary) =>
+            {
+                let summary_name = TaskColumnName::summary();
+
+                let statement = format!("UPDATE tasks SET {summary_name} = ?1, {updated_at_name} = \
+                                         strftime('%s','now') WHERE {id_name} = ?2");
+
+                self.connection
+                    .lock()
+                    .map_err(|_| anyhow!("Database can't be locked."))?
+                    .execute(&statement, params![summary, id])?;
+            },
+
+            TaskColumn::Description(description) =>
+            {
+                let description_name = TaskColumnName::description();
+
+                let statement = format!("UPDATE tasks SET {description_name} = ?1, {updated_at_name} = \
+                                         strftime('%s','now') WHERE {id_name} = ?2");
+
+                self.connection
+                    .lock()
+                    .map_err(|_| anyhow!("Database can't be locked."))?
+                    .execute(&statement, params![description, id])?;
+            },
+
+            TaskColumn::Assignee(assignee) =>
+            {
+                let assignee_name = TaskColumnName::assignee();
+
+                let statement = format!("UPDATE tasks SET {assignee_name} = ?1, {updated_at_name} = \
+                                         strftime('%s','now') WHERE {id_name} = ?2");
+
+                self.connection
+                    .lock()
+                    .map_err(|_| anyhow!("Database can't be locked."))?
+                    .execute(&statement, params![assignee, id])?;
+            },
+
+            TaskColumn::Priority(priority) =>
+            {
+                let priority_name = TaskColumnName::priority();
+
+                let statement = format!("UPDATE tasks SET {priority_name} = ?1, {updated_at_name} = \
+                                         strftime('%s','now') WHERE {id_name} = ?2");
+
+                self.connection
+                    .lock()
+                    .map_err(|_| anyhow!("Database can't be locked."))?
+                    .execute(&statement, params![priority, id])?;
+            },
+
+            TaskColumn::Status(status) =>
+            {
+                let status_name = TaskColumnName::status();
+
+                let statement = format!("UPDATE tasks SET {status_name} = ?1, {updated_at_name} = \
+                                         strftime('%s','now') WHERE {id_name} = ?2");
+
+                self.connection
+                    .lock()
+                    .map_err(|_| anyhow!("Database can't be locked."))?
+                    .execute(&statement, params![status, id])?;
+            },
+
+            TaskColumn::DueDate(due_date) =>
+            {
+                let due_date_name = TaskColumnName::due_date();
+
+                let statement = format!("UPDATE tasks SET {due_date_name} = ?1, {updated_at_name} = \
+                                         strftime('%s','now') WHERE {id_name} = ?2");
+
+                self.connection
+                    .lock()
+                    .map_err(|_| anyhow!("Database can't be locked."))?
+                    .execute(&statement, params![due_date, id])?;
+            },
+
+            TaskColumn::CreatedAt(_) => (),
+
+            TaskColumn::UpdatedAt(_) => (),
+        }
+
         Ok(())
     }
 
     fn itemize(&self) -> Result<Vec<TaskData>>
     {
-        let available_name = TaskData::available_name();
+        let available_name = TaskColumnName::available();
         let statements = format!("SELECT * FROM tasks WHERE {available_name} = 1");
 
         let mut tasks = Vec::new();
-        let connection =
-            self.connection.lock().map_err(|_| anyhow!("Database can't be locked."))?;
+        let connection = self.connection.lock().map_err(|_| anyhow!("Database can't be locked."))?;
 
-        connection.prepare(&statements)?
-                  .query_map([], |row| Self::row_to_data(row))?
-                  .for_each(|x| x.map_or((), |task| tasks.push(task)));
+        connection.prepare(&statements)?.query_map([], |row| Self::row_to_data(row))?.for_each(|x| {
+                                                                                         x.map_or((), |task| {
+                                                                                              tasks.push(task)
+                                                                                          })
+                                                                                     });
 
         Ok(tasks)
     }
 
     fn retrieve(&self, id: i64) -> Result<TaskData>
     {
-        let id_name = TaskData::id_name();
-        let available_name = TaskData::available_name();
-        let statements =
-            format!("SELECT * FROM tasks WHERE {id_name} = ?1 AND {available_name} = 1");
+        let id_name = TaskColumnName::id();
+        let available_name = TaskColumnName::available();
+        let statements = format!("SELECT * FROM tasks WHERE {id_name} = ?1 AND {available_name} = 1");
 
         let task = self.connection
                        .lock()
@@ -132,10 +221,9 @@ impl TaskRepo for TaskRepoSqlite
 
     fn retrieve_less_status(&self, status: i64) -> Result<Vec<TaskData>>
     {
-        let status_name = TaskData::status_name();
-        let available_name = TaskData::available_name();
-        let statements =
-            format!("SELECT * FROM tasks WHERE {available_name} = 1 AND {status_name} < ?1");
+        let status_name = TaskColumnName::status();
+        let available_name = TaskColumnName::available();
+        let statements = format!("SELECT * FROM tasks WHERE {available_name} = 1 AND {status_name} < ?1");
 
         let mut tasks = Vec::new();
 

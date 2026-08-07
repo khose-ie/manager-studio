@@ -3,14 +3,24 @@
 mod commands;
 
 use anyhow::{Result, anyhow};
-use commands::*;
+use commands::member::member_execute;
+use commands::task::task_execute;
+use commands::task_comment::task_comment_execute;
 use ontrack_studio_configuration::Configuration;
 use ontrack_studio_database::{Database, DatabaseVersion};
 use ontrack_studio_database_sqlite::DatabaseSqlite;
+use specta_typescript::Typescript;
+use tauri_specta::{Builder, collect_commands};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run()
 {
+    let builder =
+        Builder::<tauri::Wry>::new().commands(collect_commands![member_execute, task_execute, task_comment_execute,]);
+
+    #[cfg(debug_assertions)]
+    builder.export(Typescript::default(), "../src/lib/api.ts").expect("Failed to export typescript bindings");
+
     let mut configuration =
         Configuration::new("ontrack-studio.settings.toml").expect("Open configuration file failure!");
 
@@ -19,11 +29,7 @@ pub fn run()
     #[rustfmt::skip]
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![
-            create_member, delete_member, update_member, retrieve_member, itemize_members,
-            create_task, delete_task, update_task, retrieve_task, itemize_tasks, retrieve_task_activities_by_task, 
-            create_task_comment, delete_task_comment, update_task_comment, retrieve_task_comments_by_task,
-            create_task_action, delete_task_action, update_task_action, update_task_action_to_close, update_task_action_to_reopen,retrieve_task_action_by_task, retrieve_task_action_by_comment])
+        .invoke_handler(tauri::generate_handler![member_execute, task_execute, task_comment_execute])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

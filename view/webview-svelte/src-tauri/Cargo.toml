@@ -28,6 +28,9 @@ ontrack_studio_common = { path = "../../../common" }
 ontrack_studio_configuration = { path = "../../../configuration" }
 ontrack_studio_database = { path = "../../../database/database" }
 ontrack_studio_database_sqlite = { path = "../../../database/database-sqlite" }
+tauri-specta = { version = "=2.0.0-rc.25", features = ["derive", "typescript"] }
+specta = { version = "2.0.0-rc.25", features = ["derive", "collect"] }
+specta-typescript = "0.0.12"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

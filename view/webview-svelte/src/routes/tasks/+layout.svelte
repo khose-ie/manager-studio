@@ -1,7 +1,7 @@
 <script>
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
-    import { tasksCreate } from "$lib/api";
+    import { commands } from "$lib/api";
     import { taskPriority, taskStatus } from "$lib/common/task";
     import DropdownButton from "$lib/components/DropdownButton.svelte";
     import DropdownSelection from "$lib/components/DropdownSelection.svelte";
@@ -31,7 +31,7 @@
     let createTaskValue = $state("");
 
     /**
-     * @param {any} summary
+     * @param {any} summary The summary of the task to be created.
      */
     function createTask(summary) {
         if (summary === "") {
@@ -40,7 +40,7 @@
 
         console.log("Creating task with summary:", summary);
 
-        tasksCreate(summary);
+        commands.taskExecute({ CreateTask: summary });
         goto(layout_path, { noScroll: true, invalidateAll: true });
     }
 </script>

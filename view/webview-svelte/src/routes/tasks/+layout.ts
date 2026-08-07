@@ -1,48 +1,67 @@
-import { tasksItemize } from "$lib/api";
+import { commands, type TaskData, type TaskResponse, type MemberData } from "$lib/api";
 
-const dummyMembers = [
+const dummyMembers: MemberData[] = [
     {
-        id: 0,
+        id: "0",
         name: "Member 1",
         role: "Role 1",
-    },
-    {
-        id: 1,
-        name: "Member 2",
-        role: "Role 2",
+        avatar: null,
+        active: true,
+        activeDueDate: null,
+        createdAt: "2024-01-01",
+        updatedAt: "2024-01-02",
     }
 ];
 
-const dummyTasks = [
+const dummyTasks: TaskData[] = [
     {
-        id: 1,
+        id: "1",
         summary: "Task 1",
-        assignee: 1,
-        priority: 0,
-        status: 6,
-        createTime: "2024-01-01",
-        updateTime: "2024-01-02",
-    },
-    {
-        id: 2,
-        summary: "Task 2",
-        assignee: 2,
-        priority: 1,
-        status: 1,
-        createTime: "2024-01-03",
-        updateTime: "2024-01-04",
+        description: "Description 1",
+        priority: "0",
+        status: "6",
+        assignee: "1",
+        dueDate: "2024-01-03",
+        createdAt: "2024-01-01",
+        updatedAt: "2024-01-02",
     }
 ];
 
+function hasKey<K extends PropertyKey>(
+    obj: unknown,
+    key: K
+): obj is { [P in K]?: any } & Record<K, any> {
+    return typeof obj === 'object' && obj !== null && key in obj;
+}
 
 async function loadTasks() {
-    // return dummyTasks;
-    return await tasksItemize();
+    let value = dummyTasks;
+    let tasks = await commands.taskExecute("ItemizeTasks");
+
+    if (tasks.status === "ok" && hasKey(tasks.data, 'TaskList')) {
+        value = tasks.data.TaskList;
+    }
+
+    if (tasks.status === "error") {
+        console.error(tasks.error.description);
+    }
+
+    return value;
 }
 
 async function loadMembers() {
-    return dummyMembers;
-    // return await tasksList();
+    let value = dummyMembers;
+    let members = await commands.memberExecute("ItemizeMembers");
+    
+    if (members.status === "ok" && hasKey(members.data, 'MemberList')) {
+        value = members.data.MemberList;
+    }
+
+    if (members.status === "error") {
+        console.error(members.error.description);
+    }
+
+    return value;
 }
 
 export async function load() {

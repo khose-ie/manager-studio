@@ -12,7 +12,18 @@ pub enum TaskPriority
 
 impl TaskPriority
 {
-    pub fn as_int(&self) -> i64
+    pub const fn num() -> usize { Self::Highest.as_int() as usize + 1 }
+
+    pub fn itemize_text() -> [String; Self::num()]
+    {
+        [Self::Backlog.as_str().to_string(),
+         Self::Low.as_str().to_string(),
+         Self::Medium.as_str().to_string(),
+         Self::High.as_str().to_string(),
+         Self::Highest.as_str().to_string()]
+    }
+
+    pub const fn as_int(&self) -> i64
     {
         match self
         {
@@ -24,7 +35,7 @@ impl TaskPriority
         }
     }
 
-    pub fn as_str(&self) -> &'static str
+    pub const fn as_str(&self) -> &'static str
     {
         match self
         {
@@ -32,17 +43,14 @@ impl TaskPriority
             Self::Low => "Low",
             Self::Medium => "Medium",
             Self::High => "High",
-            Self::Highest => "Critical",
+            Self::Highest => "Highest",
         }
     }
 }
 
 impl Default for TaskPriority
 {
-    fn default() -> Self
-    {
-        Self::Medium
-    }
+    fn default() -> Self { Self::Medium }
 }
 
 impl From<i64> for TaskPriority

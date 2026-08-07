@@ -19,6 +19,19 @@ export const taskStatus = [
     { text: "Done", color: "green" },
 ];
 
+export interface TaskField
+{
+    id: string;
+    summary: string;
+    description: string;
+    assignee: string;
+    priority: string;
+    status: string;
+    due_date: string;
+    created_at: string;
+    updated_at: string;
+}
+
 export interface TaskData {
     id: number;
     summary: string;
@@ -30,3 +43,5 @@ export interface TaskData {
     created_at: number;
     updated_at: number;
 }
+
+

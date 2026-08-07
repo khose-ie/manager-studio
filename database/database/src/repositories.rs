@@ -5,14 +5,19 @@
 // mod module;
 
 use anyhow::Result;
-use ontrack_studio_common::data::{MemberData, TaskActionData, TaskActivityData, TaskCommentData, TaskData};
+use ontrack_studio_common::data::member::{MemberColumn, MemberData, MemberUpdateData};
+use ontrack_studio_common::data::task::{TaskColumn, TaskData, TaskUpdateData};
+use ontrack_studio_common::data::task_action::TaskActionData;
+use ontrack_studio_common::data::task_activity::TaskActivityData;
+use ontrack_studio_common::data::task_comment::TaskCommentData;
 
 pub trait MemberRepo
 {
     fn create(&self, name: &str) -> Result<i64>;
     fn delete(&self, id: i64) -> Result<()>;
-    fn update(&self, id: i64, name: &str, role: Option<&str>, avatar: Option<&str>) -> Result<()>;
-    fn update_active(&self, id: i64, active: bool, active_due_date: Option<i64>) -> Result<()>;
+    fn update(&self, id: i64, data: &MemberUpdateData) -> Result<()>;
+    fn update_column(&self, id: i64, column: &MemberColumn) -> Result<()>;
+    fn update_active_state(&self, id: i64, active: bool, active_due_date: Option<i64>) -> Result<()>;
     fn itemize(&self) -> Result<Vec<MemberData>>;
     fn retrieve(&self, id: i64) -> Result<MemberData>;
 }
@@ -21,9 +26,8 @@ pub trait TaskRepo
 {
     fn create(&self, summary: &str) -> Result<i64>;
     fn delete(&self, id: i64) -> Result<()>;
-    fn update(&self, id: i64, summary: &str, description: Option<&str>, assignee: Option<i64>, priority: i64,
-              status: i64, due_date: Option<i64>)
-              -> Result<()>;
+    fn update(&self, id: i64, data: &TaskUpdateData) -> Result<()>;
+    fn update_column(&self, id: i64, column: &TaskColumn) -> Result<()>;
     fn itemize(&self) -> Result<Vec<TaskData>>;
     fn retrieve(&self, id: i64) -> Result<TaskData>;
     fn retrieve_less_status(&self, statuses: i64) -> Result<Vec<TaskData>>;

@@ -1,31 +1,38 @@
-import { membersItemize } from "$lib/api";
+import { commands, type MemberData } from "$lib/api";
 
-const dummyMembers = [
+const dummyMembers: MemberData[] = [
     {
-        id: 0,
+        id: "0",
         name: "Member 1",
         role: "Role 1",
-        avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=687&q=80",
+        avatar: null,
         active: true,
-        active_due_date: "1789465467",
-        created_at: "1789065767",
-        updated_at: "1782065467"
-    },
-    {
-        id: 1,
-        name: "Member 2",
-        role: "Role 2",
-        avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=687&q=80",
-        active: false,
-        active_due_date: "1789465467",
-        created_at: "1789065767",
-        updated_at: "1782065467"
+        activeDueDate: null,
+        createdAt: "2024-01-01",
+        updatedAt: "2024-01-02",
     }
 ];
 
+function hasKey<K extends PropertyKey>(
+    obj: unknown,
+    key: K
+): obj is { [P in K]?: any } & Record<K, any> {
+    return typeof obj === 'object' && obj !== null && key in obj;
+}
+
 async function loadMembers() {
-    // return dummyMembers;
-    return await membersItemize();
+    let value = dummyMembers;
+    let members = await commands.memberExecute("ItemizeMembers");
+
+    if (members.status === "ok" && hasKey(members.data, 'MemberList')) {
+        value = members.data.MemberList;
+    }
+
+    if (members.status === "error") {
+        console.error(members.error.description);
+    }
+
+    return value;
 }
 
 export async function load() {

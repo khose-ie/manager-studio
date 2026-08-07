@@ -1,4 +1,4 @@
-use crate::data::TaskData;
+use crate::data::task::TaskColumnName;
 
 pub enum TaskTrackableFields
 {
@@ -14,10 +14,10 @@ impl TaskTrackableFields
     {
         match self
         {
-            Self::AssignMemberId => TaskData::assignee_name(),
-            Self::Priority => TaskData::priority_name(),
-            Self::Status => TaskData::status_name(),
-            Self::DueDate => TaskData::due_date_name(),
+            Self::AssignMemberId => TaskColumnName::assignee(),
+            Self::Priority => TaskColumnName::priority(),
+            Self::Status => TaskColumnName::status(),
+            Self::DueDate => TaskColumnName::due_date(),
         }
     }
 }
@@ -28,10 +28,10 @@ impl From<&str> for TaskTrackableFields
     {
         match value
         {
-            v if v == TaskData::assignee_name() => Self::AssignMemberId,
-            v if v == TaskData::priority_name() => Self::Priority,
-            v if v == TaskData::status_name() => Self::Status,
-            v if v == TaskData::due_date_name() => Self::DueDate,
+            v if v == TaskColumnName::assignee() => Self::AssignMemberId,
+            v if v == TaskColumnName::priority() => Self::Priority,
+            v if v == TaskColumnName::status() => Self::Status,
+            v if v == TaskColumnName::due_date() => Self::DueDate,
             _ => Self::DueDate,
         }
     }

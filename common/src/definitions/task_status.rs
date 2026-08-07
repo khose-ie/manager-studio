@@ -17,7 +17,23 @@ pub enum TaskStatus
 
 impl TaskStatus
 {
-    pub fn as_int(&self) -> i64
+    pub const fn num() -> usize { Self::Done.as_int() as usize + 1 }
+
+    pub fn itemize_text() -> [String; Self::num()]
+    {
+        [Self::New.as_str().to_string(),
+         Self::NotReady.as_str().to_string(),
+         Self::Discussing.as_str().to_string(),
+         Self::ToDo.as_str().to_string(),
+         Self::InProgress.as_str().to_string(),
+         Self::Delayed.as_str().to_string(),
+         Self::Blocked.as_str().to_string(),
+         Self::Postponed.as_str().to_string(),
+         Self::Canceled.as_str().to_string(),
+         Self::Done.as_str().to_string()]
+    }
+
+    pub const fn as_int(&self) -> i64
     {
         match self
         {
@@ -34,7 +50,7 @@ impl TaskStatus
         }
     }
 
-    pub fn as_str(&self) -> &'static str
+    pub const fn as_str(&self) -> &'static str
     {
         match self
         {
@@ -54,10 +70,7 @@ impl TaskStatus
 
 impl Default for TaskStatus
 {
-    fn default() -> Self
-    {
-        Self::New
-    }
+    fn default() -> Self { Self::New }
 }
 impl From<i64> for TaskStatus
 {

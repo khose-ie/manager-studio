@@ -1,7 +1,7 @@
 <script>
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
-    import { membersCreate } from "$lib/api";
+    import { commands } from "$lib/api";
     import MemberTable from "./MemberTable.svelte";
 
     let { data, children } = $props();
@@ -11,12 +11,12 @@
     let createMemberValue = $state("");
 
     /**
-     * @param {string} name
+     * @param {string} name The name of the member to be created.
      */
     function createMember(name) {
         if (name === "") return;
 
-        membersCreate(name);
+        commands.memberExecute({ CreateMember: name });
         goto(layout_path, { noScroll: true, invalidateAll: true });
     }
 </script>
