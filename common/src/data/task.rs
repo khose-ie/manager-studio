@@ -1,9 +1,13 @@
+use serde_with::serde_as;
+
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(specta::Type)]
 #[serde(rename_all = "camelCase")]
+#[serde_as]
 pub struct TaskData
 {
     #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub id: i64,
 
     pub summary: String,
@@ -11,27 +15,34 @@ pub struct TaskData
     pub description: Option<String>,
 
     #[specta(type = Option<String>)]
+    #[serde_as(as = "Option<DisplayFromStr>")]
     pub assignee: Option<i64>,
 
     #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub priority: i64,
 
     #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub status: i64,
 
     #[specta(type = Option<String>)]
+    #[serde_as(as = "Option<DisplayFromStr>")]
     pub due_date: Option<i64>,
 
     #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub created_at: i64,
 
     #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub updated_at: i64,
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(specta::Type)]
 #[serde(rename_all = "camelCase")]
+#[serde_as]
 pub struct TaskUpdateData
 {
     pub summary: String,
@@ -39,25 +50,30 @@ pub struct TaskUpdateData
     pub description: Option<String>,
 
     #[specta(type = Option<String>)]
+    #[serde_as(as = "Option<DisplayFromStr>")]
     pub assignee: Option<i64>,
 
     #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub priority: i64,
 
     #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub status: i64,
 
     #[specta(type = Option<String>)]
+    #[serde_as(as = "Option<DisplayFromStr>")]
     pub due_date: Option<i64>,
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(specta::Type)]
 #[serde(rename_all = "camelCase")]
+#[serde_as]
 pub enum TaskColumn
 {
     #[specta(type = String)]
-    Id(i64),
+    Id(#[serde_as(as = "DisplayFromStr")] i64),
 
     Summary(String),
 
@@ -67,19 +83,19 @@ pub enum TaskColumn
     Assignee(Option<i64>),
 
     #[specta(type = String)]
-    Priority(i64),
+    Priority(#[serde_as(as = "DisplayFromStr")] i64),
 
     #[specta(type = String)]
-    Status(i64),
+    Status(#[serde_as(as = "DisplayFromStr")] i64),
 
     #[specta(type = Option<String>)]
-    DueDate(Option<i64>),
+    DueDate(#[serde_as(as = "Option<DisplayFromStr>")] Option<i64>),
 
     #[specta(type = String)]
-    CreatedAt(i64),
+    CreatedAt(#[serde_as(as = "DisplayFromStr")] i64),
 
     #[specta(type = String)]
-    UpdatedAt(i64),
+    UpdatedAt(#[serde_as(as = "DisplayFromStr")] i64),
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]

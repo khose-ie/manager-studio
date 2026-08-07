@@ -1,17 +1,45 @@
+use serde_with::serde_as;
+
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(specta::Type)]
 #[serde(rename_all = "camelCase")]
+#[serde_as]
 pub struct TaskActionData
 {
+    #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub id: i64,
+
+    #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub task_id: i64,
+
+    #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub comment_id: i64,
+
     pub summary: String,
+
+    #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub assignee: i64,
-    pub closed: i32,
+
+    #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
+    pub closed: i64,
+
+    #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub due_date: i64,
+
     pub remark: Option<String>,
+
+    #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub created_at: i64,
+
+    #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub updated_at: i64,
 }
 

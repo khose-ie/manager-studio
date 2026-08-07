@@ -1,23 +1,31 @@
+use serde_with::serde_as;
+
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(specta::Type)]
 #[serde(rename_all = "camelCase")]
+#[serde_as]
 pub struct TaskCommentData
 {
     #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub id: i64,
 
     #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub task_id: i64,
 
     pub content: String,
 
     #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub author: i64,
 
     #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub created_at: i64,
 
     #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub updated_at: i64,
 }
 

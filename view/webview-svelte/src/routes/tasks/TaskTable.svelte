@@ -39,8 +39,6 @@
     function databaseId_to_arrayIndex(databaseId) {
         return databaseId - 1 <= 0 ? 0 : databaseId - 1;
     }
-
-    console.log("tasks", tasks);
 </script>
 
 <table class="ui selectable very compact celled table">

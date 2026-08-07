@@ -180,6 +180,7 @@
         >
             <div class="ui fluid card">
                 <div class="content">
+                    <!-- svelte-ignore a11y_missing_attribute -->
                     <img
                         class="right floated mini ui image"
                         src="https://fomantic-ui.com/images/avatar/small/tom.jpg"

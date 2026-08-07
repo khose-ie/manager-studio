@@ -1,9 +1,13 @@
+use serde_with::serde_as;
+
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(specta::Type)]
 #[serde(rename_all = "camelCase")]
+#[serde_as]
 pub struct MemberData
 {
     #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub id: i64,
 
     pub name: String,
@@ -12,17 +16,22 @@ pub struct MemberData
     pub active: bool,
 
     #[specta(type = Option<String>)]
+    #[serde_as(as = "Option<DisplayFromStr>")]
     pub active_due_date: Option<i64>,
 
     #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub created_at: i64,
 
     #[specta(type = String)]
+    #[serde_as(as = "DisplayFromStr")]
     pub updated_at: i64,
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(specta::Type)]
+#[serde(rename_all = "camelCase")]
+#[serde_as]
 pub struct MemberUpdateData
 {
     pub name: String,
@@ -31,22 +40,25 @@ pub struct MemberUpdateData
     pub active: bool,
 
     #[specta(type = Option<String>)]
+    #[serde_as(as = "Option<DisplayFromStr>")]
     pub active_due_date: Option<i64>,
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(specta::Type)]
 #[serde(rename_all = "camelCase")]
+#[serde_as]
 pub enum MemberColumn
 {
-    Id(i64),
+    
+    Id(#[serde_as(as = "DisplayFromStr")] i64),
     Name(String),
     Role(Option<String>),
     Avatar(Option<String>),
     Active(bool),
-    ActiveDueDate(Option<i64>),
-    CreatedAt(i64),
-    UpdatedAt(i64),
+    ActiveDueDate(#[serde_as(as = "Option<DisplayFromStr>")] Option<i64>),
+    CreatedAt(#[serde_as(as = "DisplayFromStr")] i64),
+    UpdatedAt(#[serde_as(as = "DisplayFromStr")] i64),
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]

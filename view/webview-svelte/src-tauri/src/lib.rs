@@ -15,11 +15,8 @@ use tauri_specta::{Builder, collect_commands};
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run()
 {
-    let builder =
-        Builder::<tauri::Wry>::new().commands(collect_commands![member_execute, task_execute, task_comment_execute,]);
-
     #[cfg(debug_assertions)]
-    builder.export(Typescript::default(), "../src/lib/api.ts").expect("Failed to export typescript bindings");
+    create_frontend_api().expect("Failed to generate typescript bindings");
 
     let mut configuration =
         Configuration::new("ontrack-studio.settings.toml").expect("Open configuration file failure!");
@@ -32,6 +29,13 @@ pub fn run()
         .invoke_handler(tauri::generate_handler![member_execute, task_execute, task_comment_execute])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+pub fn create_frontend_api() -> Result<(), anyhow::Error>
+{
+    let builder = Builder::<tauri::Wry>::new().commands(collect_commands![member_execute, task_execute, task_comment_execute,]);
+    builder.export(Typescript::default(), "../src/lib/api.ts")?;
+    Ok(())
 }
 
 pub fn open_database(path: &str) -> Result<()>
