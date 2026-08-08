@@ -83,7 +83,7 @@ pub enum TaskColumn
     Description(Option<String>),
 
     #[specta(type = Option<String>)]
-    Assignee(Option<i64>),
+    Assignee(#[serde_as(as = "Option<DisplayFromStr>")] Option<i64>),
 
     #[specta(type = String)]
     Priority(#[serde_as(as = "DisplayFromStr")] i64),

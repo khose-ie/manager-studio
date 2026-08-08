@@ -36,7 +36,7 @@ impl TaskCommentRepo for TaskCommentRepoSqlite
         let updated_at_name = TaskCommentColumnName::updated_at();
 
         // #[rustfmt::skip]
-        let statements = format!("INSERT INTO task_comments ({task_id_name}, {content_name}, {author_name}, \
+        let statements = format!("INSERT INTO tasks_comments ({task_id_name}, {content_name}, {author_name}, \
                                   {created_at_name}, {updated_at_name}) VALUES (?1, ?2, ?3, strftime('%s','now'), \
                                   strftime('%s','now'))");
 
@@ -49,7 +49,7 @@ impl TaskCommentRepo for TaskCommentRepoSqlite
     fn delete(&self, id: i64) -> Result<()>
     {
         let id_name = TaskCommentColumnName::id();
-        let statements = format!("DELETE FROM task_comments WHERE {id_name} = ?1");
+        let statements = format!("DELETE FROM tasks_comments WHERE {id_name} = ?1");
 
         self.connection.lock().map_err(|_| anyhow!("Database can't be locked."))?.execute(&statements, params![id])?;
         Ok(())
@@ -62,7 +62,7 @@ impl TaskCommentRepo for TaskCommentRepoSqlite
         let updated_at_name = TaskCommentColumnName::updated_at();
 
         // #[rustfmt::skip]
-        let statements = format!("UPDATE task_comments SET {content_name} = ?1, {updated_at_name} = \
+        let statements = format!("UPDATE tasks_comments SET {content_name} = ?1, {updated_at_name} = \
                                   strftime('%s','now') WHERE {id_name} = ?2");
 
         self.connection
@@ -75,7 +75,7 @@ impl TaskCommentRepo for TaskCommentRepoSqlite
     fn retrieve(&self, id: i64) -> Result<TaskCommentData>
     {
         let id_name = TaskCommentColumnName::id();
-        let statements = format!("SELECT * FROM task_comments WHERE {id_name} = ?1");
+        let statements = format!("SELECT * FROM tasks_comments WHERE {id_name} = ?1");
 
         let comment = self.connection
                           .lock()
@@ -88,7 +88,7 @@ impl TaskCommentRepo for TaskCommentRepoSqlite
     fn retrieve_by_task(&self, task_id: i64) -> Result<Vec<TaskCommentData>>
     {
         let task_id_name = TaskCommentColumnName::task_id();
-        let statements = format!("SELECT * FROM task_comments WHERE {task_id_name} = ?1");
+        let statements = format!("SELECT * FROM tasks_comments WHERE {task_id_name} = ?1");
 
         let mut comments = Vec::new();
         let connection = self.connection.lock().map_err(|_| anyhow!("Database can't be locked."))?;

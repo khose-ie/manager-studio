@@ -34,7 +34,7 @@ impl TaskActivityRepo for TaskActivityRepoSqlite
         let old_value_name = TaskActivityColumnName::old_value();
         let new_value_name = TaskActivityColumnName::new_value();
 
-        let statements = format!("INSERT INTO task_activities ({task_id_name}, {field_name}, {old_value_name}, \
+        let statements = format!("INSERT INTO tasks_activities ({task_id_name}, {field_name}, {old_value_name}, \
                                   {new_value_name}, created_at) VALUES (?1, ?2, ?3, ?4, strftime('%s','now'))");
         let connection = self.connection.lock().map_err(|_| anyhow!("Database can't be locked."))?;
 
@@ -45,7 +45,7 @@ impl TaskActivityRepo for TaskActivityRepoSqlite
     fn retrieve_by_task(&self, task_id: i64) -> Result<Vec<TaskActivityData>>
     {
         let task_id_name = TaskActivityColumnName::task_id();
-        let statements = format!("SELECT * FROM task_activities WHERE {task_id_name} = ?1 ORDER BY created_at DESC");
+        let statements = format!("SELECT * FROM tasks_activities WHERE {task_id_name} = ?1 ORDER BY created_at DESC");
 
         let mut activities = Vec::new();
         let connection = self.connection.lock().map_err(|_| anyhow!("Database can't be locked."))?;
