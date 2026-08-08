@@ -1,20 +1,29 @@
 use ontrack_studio_common::data::member::{MemberData, MemberUpdateData};
 use ontrack_studio_database::database;
 use serde::{Deserialize, Serialize};
+use serde_with::{DisplayFromStr, serde_as};
 use specta::Type;
 
 use crate::commands::ViewError;
 
+#[serde_as]
 #[derive(Deserialize, Serialize, Type)]
 pub enum MemberRequest
 {
     CreateMember(String),
 
-    DeleteMember(#[specta(type = String)] i64),
+    DeleteMember(#[specta(type = String)]
+                 #[serde_as(as = "DisplayFromStr")]
+                 i64),
 
-    UpdateMember(#[specta(type = String)] i64, MemberUpdateData),
+    UpdateMember(#[specta(type = String)]
+                 #[serde_as(as = "DisplayFromStr")]
+                 i64,
+                 MemberUpdateData),
 
-    RetrieveMember(#[specta(type = String)] i64),
+    RetrieveMember(#[specta(type = String)]
+                   #[serde_as(as = "DisplayFromStr")]
+                   i64),
 
     ItemizeMembers,
 }

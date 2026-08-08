@@ -3,10 +3,13 @@ use ontrack_studio_common::data::task_activity::TaskActivityData;
 use ontrack_studio_common::definitions::{TaskPriority, TaskStatus};
 use ontrack_studio_database::database;
 use serde::{Deserialize, Serialize};
+use serde_with::{DisplayFromStr, serde_as};
 use specta::Type;
 
 use crate::commands::ViewError;
 
+#[serde_as]
+#[derive(Debug)]
 #[derive(Deserialize, Serialize, Type)]
 pub enum TaskRequest
 {
@@ -18,17 +21,29 @@ pub enum TaskRequest
 
     CreateTask(String),
 
-    DeleteTask(#[specta(type = String)] i64),
+    DeleteTask(#[specta(type = String)]
+               #[serde_as(as = "DisplayFromStr")]
+               i64),
 
-    UpdateTask(#[specta(type = String)] i64, TaskUpdateData),
+    UpdateTask(#[specta(type = String)]
+               #[serde_as(as = "DisplayFromStr")]
+               i64,
+               TaskUpdateData),
 
-    UpdateTaskColumn(#[specta(type = String)] i64, TaskColumn),
+    UpdateTaskColumn(#[specta(type = String)]
+                     #[serde_as(as = "DisplayFromStr")]
+                     i64,
+                     TaskColumn),
 
     ItemizeTasks,
 
-    RetrieveTask(#[specta(type = String)] i64),
+    RetrieveTask(#[specta(type = String)]
+                 #[serde_as(as = "DisplayFromStr")]
+                 i64),
 
-    ItemizeTaskActivities(#[specta(type = String)] i64),
+    ItemizeTaskActivities(#[specta(type = String)]
+                          #[serde_as(as = "DisplayFromStr")]
+                          i64),
 }
 
 #[derive(Deserialize, Serialize, Type)]

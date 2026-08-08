@@ -26,4 +26,3 @@ impl From<anyhow::Error> for ViewError
 {
     fn from(err: anyhow::Error) -> Self { ViewError { description: err.to_string() } }
 }
-

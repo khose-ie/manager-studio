@@ -1,9 +1,9 @@
-use serde_with::serde_as;
+use serde_with::{DisplayFromStr, serde_as};
 
+#[serde_as]
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(specta::Type)]
 #[serde(rename_all = "camelCase")]
-#[serde_as]
 pub struct MemberData
 {
     #[specta(type = String)]
@@ -28,10 +28,10 @@ pub struct MemberData
     pub updated_at: i64,
 }
 
+#[serde_as]
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(specta::Type)]
 #[serde(rename_all = "camelCase")]
-#[serde_as]
 pub struct MemberUpdateData
 {
     pub name: String,
@@ -44,10 +44,10 @@ pub struct MemberUpdateData
     pub active_due_date: Option<i64>,
 }
 
+#[serde_as]
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(specta::Type)]
 #[serde(rename_all = "camelCase")]
-#[serde_as]
 pub enum MemberColumn
 {
     

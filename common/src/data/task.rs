@@ -1,9 +1,10 @@
-use serde_with::serde_as;
+use serde_with::{DisplayFromStr, serde_as};
 
+#[serde_as]
+#[derive(Debug)]
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(specta::Type)]
 #[serde(rename_all = "camelCase")]
-#[serde_as]
 pub struct TaskData
 {
     #[specta(type = String)]
@@ -39,10 +40,11 @@ pub struct TaskData
     pub updated_at: i64,
 }
 
+#[serde_as]
+#[derive(Debug)]
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(specta::Type)]
 #[serde(rename_all = "camelCase")]
-#[serde_as]
 pub struct TaskUpdateData
 {
     pub summary: String,
@@ -66,10 +68,11 @@ pub struct TaskUpdateData
     pub due_date: Option<i64>,
 }
 
+#[serde_as]
+#[derive(Debug)]
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(specta::Type)]
 #[serde(rename_all = "camelCase")]
-#[serde_as]
 pub enum TaskColumn
 {
     #[specta(type = String)]

@@ -13,15 +13,25 @@
     import { labels } from "$lib/common/labels";
 
     let {
-        assignees = [
-            { text: "Tom", image: "https://fomantic-ui.com/images/avatar/small/tom.jpg" },
-            { text: "Alice", image: "https://fomantic-ui.com/images/avatar/small/tom.jpg" },
-            { text: "Bob", image: "https://fomantic-ui.com/images/avatar/small/tom.jpg" },
-        ],
+        // assignees = [
+        //     { text: "Tom", image: "https://fomantic-ui.com/images/avatar/small/tom.jpg" },
+        //     { text: "Alice", image: "https://fomantic-ui.com/images/avatar/small/tom.jpg" },
+        //     { text: "Bob", image: "https://fomantic-ui.com/images/avatar/small/tom.jpg" },
+        // ],
 
         task = {},
         members = [],
     } = $props();
+
+    let assignees = $derived(() =>
+        members.map((member) => ({
+            text: member.name,
+            image:
+                member.avatar === undefined || member.avatar === null
+                    ? "https://fomantic-ui.com/images/avatar/small/tom.jpg"
+                    : member.avatar,
+        })),
+    );
 
     let status = $state({ activeTab: 0 });
 
@@ -51,7 +61,7 @@
             />
         </div>
         <div class="right float column" style="text-align: right; color: gray;">
-            Created at: {new Date(task.created_at * 1000).toLocaleString("zh-CN")}
+            Created at: {new Date(parseInt(task.createdAt) * 1000).toLocaleString("zh-CN")}
         </div>
     </FlyoutHeader>
     <FlyoutContent scrollable>
@@ -66,8 +76,8 @@
                         cancelable
                         showItemImage
                         selected={task.assignee !== null && task.assignee !== undefined}
-                        bind:selectedIndex={task.assignee}
-                        items={assignees}
+                        selectedIndex={parseInt(task.assignee) - 1}
+                        items={assignees()}
                     />
                     <!-- <input type="text" name="shipping[first-name]" placeholder="First Name" /> -->
                 </div>
@@ -134,7 +144,7 @@
         </form>
 
         <div class="right float column" style="text-align: right; color: gray;">
-            Updated at: {new Date(task.updated_at * 1000).toLocaleString("zh-CN")}
+            Updated at: {new Date(parseInt(task.updatedAt) * 1000).toLocaleString("zh-CN")}
         </div>
 
         <div class="ui top attached tabular menu">

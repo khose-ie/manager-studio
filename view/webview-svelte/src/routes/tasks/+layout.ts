@@ -38,6 +38,7 @@ async function loadTasks() {
     let value = dummyTasks;
     let tasks = await commands.taskExecute("ItemizeTasks");
 
+    console.log(tasks);
     if (tasks.status === "ok" && hasKey(tasks.data, 'TaskList')) {
         value = tasks.data.TaskList;
     }

@@ -4445,6 +4445,7 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
+ "serde_with",
  "specta",
  "specta-typescript",
  "tauri",

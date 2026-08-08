@@ -1,19 +1,31 @@
 use ontrack_studio_common::data::task_comment::TaskCommentData;
 use ontrack_studio_database::database;
+use serde_with::{DisplayFromStr, serde_as};
 
 use crate::commands::ViewError;
 
+#[serde_as]
 #[derive(serde::Deserialize, serde::Serialize)]
 #[derive(specta::Type)]
 pub enum TaskCommentRequest
 {
-    Create(#[specta(type = String)] i64, String),
+    Create(#[specta(type = String)]
+           #[serde_as(as = "DisplayFromStr")]
+           i64,
+           String),
 
-    Delete(#[specta(type = String)] i64),
+    Delete(#[specta(type = String)]
+           #[serde_as(as = "DisplayFromStr")]
+           i64),
 
-    Update(#[specta(type = String)] i64, String),
+    Update(#[specta(type = String)]
+           #[serde_as(as = "DisplayFromStr")]
+           i64,
+           String),
 
-    RetrieveByTask(#[specta(type = String)] i64),
+    RetrieveByTask(#[specta(type = String)]
+                   #[serde_as(as = "DisplayFromStr")]
+                   i64),
 }
 
 #[derive(serde::Deserialize, serde::Serialize, specta::Type)]

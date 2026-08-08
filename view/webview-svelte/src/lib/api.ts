@@ -4,13 +4,26 @@ import { invoke as __TAURI_INVOKE } from "@tauri-apps/api/core";
 
 /** Commands */
 export const commands = {
-	memberExecute: (command: MemberRequest) => typedError<MemberResponse, ViewError>(__TAURI_INVOKE("member_execute", { command })),
-	taskExecute: (command: TaskRequest) => typedError<TaskResponse, ViewError>(__TAURI_INVOKE("task_execute", { command })),
-	taskCommentExecute: (command: TaskCommentRequest) => typedError<TaskCommentResponse, ViewError>(__TAURI_INVOKE("task_comment_execute", { command })),
+	memberExecute: (command: MemberRequest_Deserialize) => typedError<MemberResponse_Serialize, ViewError>(__TAURI_INVOKE("member_execute", { command })),
+	taskExecute: (command: TaskRequest_Deserialize) => typedError<TaskResponse_Serialize, ViewError>(__TAURI_INVOKE("task_execute", { command })),
+	taskCommentExecute: (command: TaskCommentRequest_Deserialize) => typedError<TaskCommentResponse_Serialize, ViewError>(__TAURI_INVOKE("task_comment_execute", { command })),
 };
 
 /* Types */
-export type MemberData = {
+export type MemberData = MemberData_Serialize | MemberData_Deserialize;
+
+export type MemberData_Deserialize = {
+	id: string,
+	name: string,
+	role: string | null,
+	avatar: string | null,
+	active: boolean,
+	activeDueDate?: string | null,
+	createdAt: string,
+	updatedAt: string,
+};
+
+export type MemberData_Serialize = {
 	id: string,
 	name: string,
 	role: string | null,
@@ -21,19 +34,48 @@ export type MemberData = {
 	updatedAt: string,
 };
 
-export type MemberRequest = ({ CreateMember: string }) & { DeleteMember?: never; RetrieveMember?: never; UpdateMember?: never } | ({ DeleteMember: string }) & { CreateMember?: never; RetrieveMember?: never; UpdateMember?: never } | ({ UpdateMember: [string, MemberUpdateData] }) & { CreateMember?: never; DeleteMember?: never; RetrieveMember?: never } | ({ RetrieveMember: string }) & { CreateMember?: never; DeleteMember?: never; UpdateMember?: never } | "ItemizeMembers";
+export type MemberRequest = MemberRequest_Serialize | MemberRequest_Deserialize;
 
-export type MemberResponse = "None" | ({ MemberId: string }) & { MemberData?: never; MemberList?: never } | ({ MemberData: MemberData }) & { MemberId?: never; MemberList?: never } | ({ MemberList: MemberData[] }) & { MemberData?: never; MemberId?: never };
+export type MemberRequest_Deserialize = ({ CreateMember: string }) & { DeleteMember?: never; RetrieveMember?: never; UpdateMember?: never } | ({ DeleteMember: string }) & { CreateMember?: never; RetrieveMember?: never; UpdateMember?: never } | ({ UpdateMember: [string, MemberUpdateData_Deserialize] }) & { CreateMember?: never; DeleteMember?: never; RetrieveMember?: never } | ({ RetrieveMember: string }) & { CreateMember?: never; DeleteMember?: never; UpdateMember?: never } | "ItemizeMembers";
 
-export type MemberUpdateData = {
+export type MemberRequest_Serialize = ({ CreateMember: string }) & { DeleteMember?: never; RetrieveMember?: never; UpdateMember?: never } | ({ DeleteMember: string }) & { CreateMember?: never; RetrieveMember?: never; UpdateMember?: never } | ({ UpdateMember: [string, MemberUpdateData_Serialize] }) & { CreateMember?: never; DeleteMember?: never; RetrieveMember?: never } | ({ RetrieveMember: string }) & { CreateMember?: never; DeleteMember?: never; UpdateMember?: never } | "ItemizeMembers";
+
+export type MemberResponse = MemberResponse_Serialize | MemberResponse_Deserialize;
+
+export type MemberResponse_Deserialize = "None" | ({ MemberId: string }) & { MemberData?: never; MemberList?: never } | ({ MemberData: MemberData_Deserialize }) & { MemberId?: never; MemberList?: never } | ({ MemberList: MemberData_Deserialize[] }) & { MemberData?: never; MemberId?: never };
+
+export type MemberResponse_Serialize = "None" | ({ MemberId: string }) & { MemberData?: never; MemberList?: never } | ({ MemberData: MemberData_Serialize }) & { MemberId?: never; MemberList?: never } | ({ MemberList: MemberData_Serialize[] }) & { MemberData?: never; MemberId?: never };
+
+export type MemberUpdateData = MemberUpdateData_Serialize | MemberUpdateData_Deserialize;
+
+export type MemberUpdateData_Deserialize = {
 	name: string,
 	role: string | null,
 	avatar: string | null,
 	active: boolean,
-	active_due_date: string | null,
+	activeDueDate?: string | null,
 };
 
-export type TaskActivityData = {
+export type MemberUpdateData_Serialize = {
+	name: string,
+	role: string | null,
+	avatar: string | null,
+	active: boolean,
+	activeDueDate: string | null,
+};
+
+export type TaskActivityData = TaskActivityData_Serialize | TaskActivityData_Deserialize;
+
+export type TaskActivityData_Deserialize = {
+	id: string,
+	taskId: string,
+	field: string,
+	oldValue?: string | null,
+	newValue?: string | null,
+	createdAt: string,
+};
+
+export type TaskActivityData_Serialize = {
 	id: string,
 	taskId: string,
 	field: string,
@@ -56,7 +98,9 @@ export type TaskColumnName = {
 	updatedAt: string,
 };
 
-export type TaskCommentData = {
+export type TaskCommentData = TaskCommentData_Serialize | TaskCommentData_Deserialize;
+
+export type TaskCommentData_Deserialize = {
 	id: string,
 	taskId: string,
 	content: string,
@@ -65,11 +109,42 @@ export type TaskCommentData = {
 	updatedAt: string,
 };
 
-export type TaskCommentRequest = ({ Create: [string, string] }) & { Delete?: never; RetrieveByTask?: never; Update?: never } | ({ Delete: string }) & { Create?: never; RetrieveByTask?: never; Update?: never } | ({ Update: [string, string] }) & { Create?: never; Delete?: never; RetrieveByTask?: never } | ({ RetrieveByTask: string }) & { Create?: never; Delete?: never; Update?: never };
+export type TaskCommentData_Serialize = {
+	id: string,
+	taskId: string,
+	content: string,
+	author: string,
+	createdAt: string,
+	updatedAt: string,
+};
 
-export type TaskCommentResponse = "None" | { TaskCommentList: TaskCommentData[] };
+export type TaskCommentRequest = TaskCommentRequest_Serialize | TaskCommentRequest_Deserialize;
 
-export type TaskData = {
+export type TaskCommentRequest_Deserialize = ({ Create: [string, string] }) & { Delete?: never; RetrieveByTask?: never; Update?: never } | ({ Delete: string }) & { Create?: never; RetrieveByTask?: never; Update?: never } | ({ Update: [string, string] }) & { Create?: never; Delete?: never; RetrieveByTask?: never } | ({ RetrieveByTask: string }) & { Create?: never; Delete?: never; Update?: never };
+
+export type TaskCommentRequest_Serialize = ({ Create: [string, string] }) & { Delete?: never; RetrieveByTask?: never; Update?: never } | ({ Delete: string }) & { Create?: never; RetrieveByTask?: never; Update?: never } | ({ Update: [string, string] }) & { Create?: never; Delete?: never; RetrieveByTask?: never } | ({ RetrieveByTask: string }) & { Create?: never; Delete?: never; Update?: never };
+
+export type TaskCommentResponse = TaskCommentResponse_Serialize | TaskCommentResponse_Deserialize;
+
+export type TaskCommentResponse_Deserialize = "None" | { TaskCommentList: TaskCommentData_Deserialize[] };
+
+export type TaskCommentResponse_Serialize = "None" | { TaskCommentList: TaskCommentData_Serialize[] };
+
+export type TaskData = TaskData_Serialize | TaskData_Deserialize;
+
+export type TaskData_Deserialize = {
+	id: string,
+	summary: string,
+	description: string | null,
+	assignee?: string | null,
+	priority: string,
+	status: string,
+	dueDate?: string | null,
+	createdAt: string,
+	updatedAt: string,
+};
+
+export type TaskData_Serialize = {
 	id: string,
 	summary: string,
 	description: string | null,
@@ -81,11 +156,30 @@ export type TaskData = {
 	updatedAt: string,
 };
 
-export type TaskRequest = "LoadColumnName" | "LoadPrioritiesText" | "LoadStatusText" | ({ CreateTask: string }) & { DeleteTask?: never; ItemizeTaskActivities?: never; RetrieveTask?: never; UpdateTask?: never; UpdateTaskColumn?: never } | ({ DeleteTask: string }) & { CreateTask?: never; ItemizeTaskActivities?: never; RetrieveTask?: never; UpdateTask?: never; UpdateTaskColumn?: never } | ({ UpdateTask: [string, TaskUpdateData] }) & { CreateTask?: never; DeleteTask?: never; ItemizeTaskActivities?: never; RetrieveTask?: never; UpdateTaskColumn?: never } | ({ UpdateTaskColumn: [string, TaskColumn] }) & { CreateTask?: never; DeleteTask?: never; ItemizeTaskActivities?: never; RetrieveTask?: never; UpdateTask?: never } | "ItemizeTasks" | ({ RetrieveTask: string }) & { CreateTask?: never; DeleteTask?: never; ItemizeTaskActivities?: never; UpdateTask?: never; UpdateTaskColumn?: never } | ({ ItemizeTaskActivities: string }) & { CreateTask?: never; DeleteTask?: never; RetrieveTask?: never; UpdateTask?: never; UpdateTaskColumn?: never };
+export type TaskRequest = TaskRequest_Serialize | TaskRequest_Deserialize;
 
-export type TaskResponse = "None" | ({ TaskColumnName: TaskColumnName }) & { TaskActivityList?: never; TaskData?: never; TaskList?: never; TaskPriorities?: never; TaskStatus?: never } | ({ TaskPriorities: [string, string, string, string, string] }) & { TaskActivityList?: never; TaskColumnName?: never; TaskData?: never; TaskList?: never; TaskStatus?: never } | ({ TaskStatus: [string, string, string, string, string, string, string, string, string, string] }) & { TaskActivityList?: never; TaskColumnName?: never; TaskData?: never; TaskList?: never; TaskPriorities?: never } | ({ TaskData: TaskData }) & { TaskActivityList?: never; TaskColumnName?: never; TaskList?: never; TaskPriorities?: never; TaskStatus?: never } | ({ TaskList: TaskData[] }) & { TaskActivityList?: never; TaskColumnName?: never; TaskData?: never; TaskPriorities?: never; TaskStatus?: never } | ({ TaskActivityList: TaskActivityData[] }) & { TaskColumnName?: never; TaskData?: never; TaskList?: never; TaskPriorities?: never; TaskStatus?: never };
+export type TaskRequest_Deserialize = "LoadColumnName" | "LoadPrioritiesText" | "LoadStatusText" | ({ CreateTask: string }) & { DeleteTask?: never; ItemizeTaskActivities?: never; RetrieveTask?: never; UpdateTask?: never; UpdateTaskColumn?: never } | ({ DeleteTask: string }) & { CreateTask?: never; ItemizeTaskActivities?: never; RetrieveTask?: never; UpdateTask?: never; UpdateTaskColumn?: never } | ({ UpdateTask: [string, TaskUpdateData_Deserialize] }) & { CreateTask?: never; DeleteTask?: never; ItemizeTaskActivities?: never; RetrieveTask?: never; UpdateTaskColumn?: never } | ({ UpdateTaskColumn: [string, TaskColumn] }) & { CreateTask?: never; DeleteTask?: never; ItemizeTaskActivities?: never; RetrieveTask?: never; UpdateTask?: never } | "ItemizeTasks" | ({ RetrieveTask: string }) & { CreateTask?: never; DeleteTask?: never; ItemizeTaskActivities?: never; UpdateTask?: never; UpdateTaskColumn?: never } | ({ ItemizeTaskActivities: string }) & { CreateTask?: never; DeleteTask?: never; RetrieveTask?: never; UpdateTask?: never; UpdateTaskColumn?: never };
 
-export type TaskUpdateData = {
+export type TaskRequest_Serialize = "LoadColumnName" | "LoadPrioritiesText" | "LoadStatusText" | ({ CreateTask: string }) & { DeleteTask?: never; ItemizeTaskActivities?: never; RetrieveTask?: never; UpdateTask?: never; UpdateTaskColumn?: never } | ({ DeleteTask: string }) & { CreateTask?: never; ItemizeTaskActivities?: never; RetrieveTask?: never; UpdateTask?: never; UpdateTaskColumn?: never } | ({ UpdateTask: [string, TaskUpdateData_Serialize] }) & { CreateTask?: never; DeleteTask?: never; ItemizeTaskActivities?: never; RetrieveTask?: never; UpdateTaskColumn?: never } | ({ UpdateTaskColumn: [string, TaskColumn] }) & { CreateTask?: never; DeleteTask?: never; ItemizeTaskActivities?: never; RetrieveTask?: never; UpdateTask?: never } | "ItemizeTasks" | ({ RetrieveTask: string }) & { CreateTask?: never; DeleteTask?: never; ItemizeTaskActivities?: never; UpdateTask?: never; UpdateTaskColumn?: never } | ({ ItemizeTaskActivities: string }) & { CreateTask?: never; DeleteTask?: never; RetrieveTask?: never; UpdateTask?: never; UpdateTaskColumn?: never };
+
+export type TaskResponse = TaskResponse_Serialize | TaskResponse_Deserialize;
+
+export type TaskResponse_Deserialize = "None" | ({ TaskColumnName: TaskColumnName }) & { TaskActivityList?: never; TaskData?: never; TaskList?: never; TaskPriorities?: never; TaskStatus?: never } | ({ TaskPriorities: [string, string, string, string, string] }) & { TaskActivityList?: never; TaskColumnName?: never; TaskData?: never; TaskList?: never; TaskStatus?: never } | ({ TaskStatus: [string, string, string, string, string, string, string, string, string, string] }) & { TaskActivityList?: never; TaskColumnName?: never; TaskData?: never; TaskList?: never; TaskPriorities?: never } | ({ TaskData: TaskData_Deserialize }) & { TaskActivityList?: never; TaskColumnName?: never; TaskList?: never; TaskPriorities?: never; TaskStatus?: never } | ({ TaskList: TaskData_Deserialize[] }) & { TaskActivityList?: never; TaskColumnName?: never; TaskData?: never; TaskPriorities?: never; TaskStatus?: never } | ({ TaskActivityList: TaskActivityData_Deserialize[] }) & { TaskColumnName?: never; TaskData?: never; TaskList?: never; TaskPriorities?: never; TaskStatus?: never };
+
+export type TaskResponse_Serialize = "None" | ({ TaskColumnName: TaskColumnName }) & { TaskActivityList?: never; TaskData?: never; TaskList?: never; TaskPriorities?: never; TaskStatus?: never } | ({ TaskPriorities: [string, string, string, string, string] }) & { TaskActivityList?: never; TaskColumnName?: never; TaskData?: never; TaskList?: never; TaskStatus?: never } | ({ TaskStatus: [string, string, string, string, string, string, string, string, string, string] }) & { TaskActivityList?: never; TaskColumnName?: never; TaskData?: never; TaskList?: never; TaskPriorities?: never } | ({ TaskData: TaskData_Serialize }) & { TaskActivityList?: never; TaskColumnName?: never; TaskList?: never; TaskPriorities?: never; TaskStatus?: never } | ({ TaskList: TaskData_Serialize[] }) & { TaskActivityList?: never; TaskColumnName?: never; TaskData?: never; TaskPriorities?: never; TaskStatus?: never } | ({ TaskActivityList: TaskActivityData_Serialize[] }) & { TaskColumnName?: never; TaskData?: never; TaskList?: never; TaskPriorities?: never; TaskStatus?: never };
+
+export type TaskUpdateData = TaskUpdateData_Serialize | TaskUpdateData_Deserialize;
+
+export type TaskUpdateData_Deserialize = {
+	summary: string,
+	description: string | null,
+	assignee?: string | null,
+	priority: string,
+	status: string,
+	dueDate?: string | null,
+};
+
+export type TaskUpdateData_Serialize = {
 	summary: string,
 	description: string | null,
 	assignee: string | null,

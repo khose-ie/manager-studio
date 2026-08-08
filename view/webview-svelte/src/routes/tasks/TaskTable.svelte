@@ -65,15 +65,18 @@
                     >
                     <td>
                         {#if task.assignee !== null && task.assignee !== undefined}
-                        <span class="ui image label">
-                            <img
-                                src="https://fomantic-ui.com/images/avatar/small/veronika.jpg"
-                                alt="Veronika"
-                            />
-                            {members[databaseId_to_arrayIndex(task.assignee)].name}
-                            <!-- {task.assignee} -->
-                            <!-- <div class="detail">Friend</div> -->
-                        </span>
+                            <span class="ui image label">
+                                <img
+                                    src={members[databaseId_to_arrayIndex(parseInt(task.assignee))]
+                                        .avatar ??
+                                        "https://fomantic-ui.com/images/avatar/small/tom.jpg"}
+                                    alt={members[databaseId_to_arrayIndex(parseInt(task.assignee))]
+                                        .name}
+                                />
+                                {members[databaseId_to_arrayIndex(parseInt(task.assignee))].name}
+                                <!-- {task.assignee} -->
+                                <!-- <div class="detail">Friend</div> -->
+                            </span>
                         {/if}
                     </td>
                     <td>
@@ -90,8 +93,8 @@
                         &nbsp;
                         {taskStatus[task.status].text}
                     </td>
-                    <td>{new Date(task.created_at * 1000).toLocaleDateString('zh-CN')}</td>
-                    <td>{new Date(task.updated_at * 1000).toLocaleDateString('zh-CN')}</td>
+                    <td>{new Date(parseInt(task.createdAt) * 1000).toLocaleDateString("zh-CN")}</td>
+                    <td>{new Date(parseInt(task.updatedAt) * 1000).toLocaleDateString("zh-CN")}</td>
                 </tr>
             {/if}
         {/each}

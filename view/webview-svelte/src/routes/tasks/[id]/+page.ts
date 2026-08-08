@@ -43,7 +43,7 @@ async function load_task(id: string) {
     }
 
     if (tasks.status === "error") {
-        console.error(tasks.error.description);
+        console.error(tasks.error);
     }
 
     return value;

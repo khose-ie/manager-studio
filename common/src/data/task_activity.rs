@@ -1,9 +1,9 @@
-use serde_with::serde_as;
+use serde_with::{DisplayFromStr, serde_as};
 
+#[serde_as]
 #[derive(serde::Serialize, serde::Deserialize)]
 #[derive(specta::Type)]
 #[serde(rename_all = "camelCase")]
-#[serde_as]
 pub struct TaskActivityData
 {
     #[specta(type = String)]

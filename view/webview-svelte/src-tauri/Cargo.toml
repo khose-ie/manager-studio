@@ -31,6 +31,7 @@ ontrack_studio_database_sqlite = { path = "../../../database/database-sqlite" }
 tauri-specta = { version = "=2.0.0-rc.25", features = ["derive", "typescript"] }
 specta = { version = "2.0.0-rc.25", features = ["derive", "collect"] }
 specta-typescript = "0.0.12"
+serde_with = "3.21.0"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
