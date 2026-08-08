@@ -3,35 +3,35 @@
 #[derive(PartialEq, Eq)]
 pub enum TaskPriority
 {
-    Backlog,
-    Low,
-    Medium,
-    High,
     Highest,
+    High,
+    Medium,
+    Low,
+    Backlog,
 }
 
 impl TaskPriority
 {
-    pub const fn num() -> usize { Self::Highest.as_int() as usize + 1 }
+    pub const fn num() -> usize { 5 }
 
     pub fn itemize_text() -> [String; Self::num()]
     {
-        [Self::Backlog.as_str().to_string(),
-         Self::Low.as_str().to_string(),
-         Self::Medium.as_str().to_string(),
+        [Self::Highest.as_str().to_string(),
          Self::High.as_str().to_string(),
-         Self::Highest.as_str().to_string()]
+         Self::Medium.as_str().to_string(),
+         Self::Low.as_str().to_string(),
+         Self::Backlog.as_str().to_string()]
     }
 
     pub const fn as_int(&self) -> i64
     {
         match self
         {
-            Self::Backlog => 0,
-            Self::Low => 1,
+            Self::Highest => 0,
+            Self::High => 1,
             Self::Medium => 2,
-            Self::High => 3,
-            Self::Highest => 4,
+            Self::Low => 3,
+            Self::Backlog => 4,
         }
     }
 
@@ -39,11 +39,11 @@ impl TaskPriority
     {
         match self
         {
-            Self::Backlog => "Backlog",
-            Self::Low => "Low",
-            Self::Medium => "Medium",
-            Self::High => "High",
             Self::Highest => "Highest",
+            Self::High => "High",
+            Self::Medium => "Medium",
+            Self::Low => "Low",
+            Self::Backlog => "Backlog",
         }
     }
 }
@@ -59,11 +59,11 @@ impl From<i64> for TaskPriority
     {
         match value
         {
-            0 => Self::Backlog,
-            1 => Self::Low,
+            0 => Self::Highest,
+            1 => Self::High,
             2 => Self::Medium,
-            3 => Self::High,
-            4 => Self::Highest,
+            3 => Self::Low,
+            4 => Self::Backlog,
             _ => Self::default(),
         }
     }

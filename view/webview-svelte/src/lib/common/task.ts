@@ -1,9 +1,9 @@
 export const taskPriority = [
-    { text: "Backlog", color: "green", icon: "fa-solid fa-angles-down" },
-    { text: "Low", color: "green", icon: "fa-solid fa-angle-down" },
-    { text: "Medium", color: "orange", icon: "fa-solid fa-bars" },
-    { text: "High", color: "red", icon: "fa-solid fa-angle-up" },
     { text: "Critical", color: "red", icon: "fa-solid fa-angles-up" },
+    { text: "High", color: "red", icon: "fa-solid fa-angle-up" },
+    { text: "Medium", color: "orange", icon: "fa-solid fa-bars" },
+    { text: "Low", color: "green", icon: "fa-solid fa-angle-down" },
+    { text: "Backlog", color: "green", icon: "fa-solid fa-angles-down" },
 ];
 
 export const taskStatus = [
