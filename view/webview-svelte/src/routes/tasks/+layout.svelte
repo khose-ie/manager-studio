@@ -28,6 +28,17 @@
     let prioritySelected = $state(false);
     let prioritySelectedIndex = $state(0);
 
+    $effect(() => {
+        // console.log("openSelected:", openSelected);
+        // console.log("openSelectedIndex:", openSelectedIndex);
+        // console.log("statusSelected:", statusSelected);
+        // console.log("statusSelectedIndex:", statusSelectedIndex);
+        // console.log("assigneeSelected:", assigneeSelected);
+        // console.log("assigneeSelectedIndex:", assigneeSelectedIndex);
+        // console.log("prioritySelected:", prioritySelected);
+        // console.log("prioritySelectedIndex:", prioritySelectedIndex);
+    });
+
     let createTaskValue = $state("");
 
     /**
@@ -43,6 +54,16 @@
         commands.createTask(summary);
         goto(layout_path, { noScroll: true, invalidateAll: true });
     }
+
+    let assignees = $derived(() =>
+        data.members.map((member) => ({
+            text: member.name,
+            image:
+                member.avatar === undefined || member.avatar === null
+                    ? "https://fomantic-ui.com/images/avatar/small/tom.jpg"
+                    : member.avatar,
+        })),
+    );
 </script>
 
 <!-- This section handles global click events on the body element.
@@ -140,38 +161,7 @@
                 showItemImage
                 bind:selected={assigneeSelected}
                 bind:selectedIndex={assigneeSelectedIndex}
-                items={[
-                    {
-                        text: "Highest",
-                        icon: "fa-solid fa-angles-up",
-                        color: "red",
-                        image: "https://fomantic-ui.com/images/avatar/small/jenny.jpg",
-                    },
-                    {
-                        text: "High",
-                        icon: "fa-solid fa-angle-up",
-                        color: "red",
-                        image: "https://fomantic-ui.com/images/avatar/small/jenny.jpg",
-                    },
-                    {
-                        text: "Medium",
-                        icon: "fa-solid fa-bars",
-                        color: "orange",
-                        image: "https://fomantic-ui.com/images/avatar/small/elliot.jpg",
-                    },
-                    {
-                        text: "Low",
-                        icon: "fa-solid fa-angle-down",
-                        color: "blue",
-                        image: "https://fomantic-ui.com/images/avatar/small/elliot.jpg",
-                    },
-                    {
-                        text: "Lowest",
-                        icon: "fa-solid fa-angles-down",
-                        color: "blue",
-                        image: "https://fomantic-ui.com/images/avatar/small/elliot.jpg",
-                    },
-                ]}
+                items={assignees()}
             />
         </div>
 
@@ -192,7 +182,7 @@
                 {openSelected}
                 {openSelectedIndex}
                 {assigneeSelected}
-                {assigneeSelectedIndex}
+                assigneeSelectedIndex={assigneeSelectedIndex + 1}
                 {prioritySelected}
                 {prioritySelectedIndex}
                 {statusSelected}

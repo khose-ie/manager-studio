@@ -24,7 +24,7 @@
                 <!-- Name -->
                 <td>
                     <!-- <a class="ui text" href="/members/{member.id}" data-sveltekit-noscroll> -->
-                    {member.name}
+                        {member.name}
                     <!-- </a> -->
                 </td>
 

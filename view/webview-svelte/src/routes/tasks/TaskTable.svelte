@@ -20,16 +20,22 @@
     } = $props();
 
     /**
-     * @param {{ assignee: any; priority: any; status: any; }} data
+     * @param {{ status: string; assignee: string | null | undefined; priority: string; }} data
      */
     function filterData(data) {
+        // console.log(prioritySelected, prioritySelectedIndex, data.priority)
+        // console.log(prioritySelected, prioritySelectedIndex, data.priority)
+        console.log(statusSelected, statusSelectedIndex, data.status);
         return (
             (!openSelected ||
                 (openStatus[openSelectedIndex].min <= data.status &&
                     data.status < openStatus[openSelectedIndex].max)) &&
-            (!assigneeSelected || data.assignee === assigneeSelectedIndex) &&
-            (!prioritySelected || data.priority === prioritySelectedIndex) &&
-            (!statusSelected || data.status === statusSelectedIndex)
+            (!assigneeSelected ||
+                (data.assignee !== null &&
+                    data.assignee !== undefined &&
+                    parseInt(data.assignee) === assigneeSelectedIndex)) &&
+            (!prioritySelected || parseInt(data.priority) === prioritySelectedIndex) &&
+            (!statusSelected || parseInt(data.status) === statusSelectedIndex)
         );
     }
 
@@ -58,11 +64,11 @@
             {#if filterData(task)}
                 <tr class={task.status === 6 ? "negative" : task.status === 4 ? "positive" : ""}>
                     <td>{task.id}</td>
-                    <td
-                        ><a class="ui text" href="/tasks/{task.id}" data-sveltekit-noscroll
-                            >{task.summary}</a
-                        ></td
-                    >
+                    <td>
+                        <a class="ui text" href="/tasks/{task.id}" data-sveltekit-noscroll>
+                            {task.summary}
+                        </a>
+                    </td>
                     <td>
                         {#if task.assignee !== null && task.assignee !== undefined}
                             <span class="ui image label">

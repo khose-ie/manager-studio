@@ -47,9 +47,39 @@
         last_url = url.toString();
     });
 
+    function changeAssignee(selected: boolean, selectedIndex: number) {
+        if (!selected) {
+            let value = commands.updateTaskColumn(task.id, { assignee: null });
+        } else {
+            let value = commands.updateTaskColumn(task.id, { assignee: (selectedIndex + 1).toString() });
+        }
+    }
+
     function changeStatus(selected: boolean, selectedIndex: number) {
         if (!selected) return;
         commands.updateTaskColumn(task.id, { status: selectedIndex.toString() });
+    }
+
+    function changePriority(selected: boolean, selectedIndex: number) {
+        if (!selected) return;
+        let val = commands.updateTaskColumn(task.id, { priority: selectedIndex.toString() });
+        console.log("changePriority called val:", val);
+    }
+
+    let summary_changed = false;
+
+    function changeSummary() {
+        if (!summary_changed) return;
+        commands.updateTaskColumn(task.id, { summary: task.summary });
+        summary_changed = false;
+    }
+
+    let description_changed = false;
+
+    function changeDescription() {
+        if (!description_changed) return;
+        commands.updateTaskColumn(task.id, { description: task.description });
+        description_changed = false;
     }
 </script>
 
@@ -60,12 +90,16 @@
             class="ui transparent input"
             style="font-size: 1.5rem; font-weight: bold; width: 100%;"
         >
-            <input
-                type="text"
+            <textarea
+                // type="text"
+                rows="1"
                 placeholder="Task Summary"
                 bind:value={task.summary}
-                onkeydown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-            />
+                oninput={() => (summary_changed = true)}
+                // onkeydown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                onblur={changeSummary}
+            >
+            </textarea>
         </div>
         <div class="right float column" style="text-align: right; color: gray;">
             Created at: {new Date(parseInt(task.createdAt) * 1000).toLocaleString("zh-CN")}
@@ -85,6 +119,7 @@
                         selected={task.assignee !== null && task.assignee !== undefined}
                         selectedIndex={parseInt(task.assignee) - 1}
                         items={assignees()}
+                        onSelectionChanged={changeAssignee}
                     />
                     <!-- <input type="text" name="shipping[first-name]" placeholder="First Name" /> -->
                 </div>
@@ -98,6 +133,7 @@
                         selected
                         bind:selectedIndex={task.priority}
                         items={taskPriority}
+                        onSelectionChanged={changePriority}
                     />
                     <!-- <input type="text" name="shipping[last-name]" placeholder="Last Name" /> -->
                 </div>
@@ -108,7 +144,7 @@
                     <label>Due Date</label>
                     <div class="ui calendar" id="standard_calendar">
                         <div class="ui fluid input left icon">
-                            <input type="text" placeholder="Date/Time" />
+                            <input type="text" placeholder="Date/Time" disabled />
                             <i class="calendar icon"></i>
                         </div>
                     </div>
@@ -145,7 +181,12 @@
                 <!-- svelte-ignore a11y_label_has_associated_control -->
                 <label>Description</label>
                 <div class="ui input">
-                    <textarea></textarea>
+                    <textarea
+                        bind:value={task.description}
+                        oninput={() => (description_changed = true)}
+                        // onkeydown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                        onblur={changeDescription}
+                    ></textarea>
                     <!-- <i class="search icon"></i> -->
                 </div>
             </div>
