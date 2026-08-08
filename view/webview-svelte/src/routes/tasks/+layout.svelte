@@ -40,7 +40,7 @@
 
         console.log("Creating task with summary:", summary);
 
-        commands.taskExecute({ CreateTask: summary });
+        commands.createTask(summary);
         goto(layout_path, { noScroll: true, invalidateAll: true });
     }
 </script>

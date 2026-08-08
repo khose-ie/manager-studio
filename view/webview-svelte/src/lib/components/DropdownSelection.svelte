@@ -61,6 +61,8 @@
         // allows for dynamic generation of the dropdown menu based on the provided items, enabling
         // developers to easily customize the options available in the dropdown menu.
         items = [],
+
+        onSelectionChanged = undefined,
     } = $props();
 
     /**
@@ -115,6 +117,10 @@
         selected && selectedIndex === index
             ? updateComponent(false, 0)
             : updateComponent(true, index);
+
+        onSelectionChanged !== undefined &&
+            onSelectionChanged !== null &&
+            onSelectionChanged(selected, selectedIndex);
     }
 </script>
 
@@ -177,11 +183,7 @@
                 <div class="ui {items[selectedIndex].color} empty circular label"></div>
             {/if}
             {#if showItemImage}
-                <img
-                    class="ui mini avatar image"
-                    src={items[selectedIndex].image}
-                    alt="avatar"
-                />
+                <img class="ui mini avatar image" src={items[selectedIndex].image} alt="avatar" />
             {/if}
             {items[selectedIndex].text}
         </div>
@@ -207,9 +209,7 @@
                     .toLowerCase()
                     .includes(status.searchText.toLowerCase())}
                 <div
-                    class="item {selected && selectedIndex == index
-                        ? 'active selected'
-                        : ''}"
+                    class="item {selected && selectedIndex == index ? 'active selected' : ''}"
                     role="button"
                     tabindex="0"
                     onclick={() =>

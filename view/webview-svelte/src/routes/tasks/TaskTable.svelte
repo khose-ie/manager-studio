@@ -88,10 +88,11 @@
                     </td>
                     <td>
                         <div
-                            class="ui small {taskStatus[task.status].color} empty circular label"
+                            class="ui small {taskStatus[parseInt(task.status)]
+                                .color} empty circular label"
                         ></div>
                         &nbsp;
-                        {taskStatus[task.status].text}
+                        {taskStatus[parseInt(task.status)].text}
                     </td>
                     <td>{new Date(parseInt(task.createdAt) * 1000).toLocaleDateString("zh-CN")}</td>
                     <td>{new Date(parseInt(task.updatedAt) * 1000).toLocaleDateString("zh-CN")}</td>

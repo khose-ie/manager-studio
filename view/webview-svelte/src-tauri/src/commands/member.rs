@@ -1,80 +1,92 @@
 use ontrack_studio_common::data::member::{MemberData, MemberUpdateData};
 use ontrack_studio_database::database;
-use serde::{Deserialize, Serialize};
-use serde_with::{DisplayFromStr, serde_as};
-use specta::Type;
+// use serde::{Deserialize, Serialize};
+// use serde_with::{DisplayFromStr, serde_as};
 
+// use specta::Type;
 use crate::commands::ViewError;
 
-#[serde_as]
-#[derive(Deserialize, Serialize, Type)]
-pub enum MemberRequest
+// #[serde_as]
+// #[derive(Deserialize, Serialize, Type)]
+// pub enum MemberRequest
+// {
+//     CreateMember(String),
+
+//     DeleteMember(#[specta(type = String)]
+//                  #[serde_as(as = "DisplayFromStr")]
+//                  i64),
+
+//     UpdateMember(#[specta(type = String)]
+//                  #[serde_as(as = "DisplayFromStr")]
+//                  i64,
+//                  MemberUpdateData),
+
+//     RetrieveMember(#[specta(type = String)]
+//                    #[serde_as(as = "DisplayFromStr")]
+//                    i64),
+
+//     ItemizeMembers,
+// }
+
+// #[derive(Deserialize, Serialize, Type)]
+// pub enum MemberResponse
+// {
+//     None,
+//     MemberId(#[specta(type = String)] i64),
+//     MemberData(MemberData),
+//     MemberList(Vec<MemberData>),
+// }
+
+// #[tauri::command]
+// #[specta::specta]
+// pub async fn member_execute(command: MemberRequest) -> Result<MemberResponse, ViewError>
+// {
+//     match command
+//     {
+//         MemberRequest::CreateMember(name) => create_member(&name).await,
+//         MemberRequest::DeleteMember(id) => delete_member(id).await,
+//         MemberRequest::UpdateMember(id, data) => update_member(id, &data).await,
+//         MemberRequest::RetrieveMember(id) => retrieve_member(id).await,
+//         MemberRequest::ItemizeMembers => itemize_members().await,
+//     }
+// }
+
+#[tauri::command]
+#[specta::specta]
+pub async fn create_member(name: &str) -> Result<(), ViewError>
 {
-    CreateMember(String),
-
-    DeleteMember(#[specta(type = String)]
-                 #[serde_as(as = "DisplayFromStr")]
-                 i64),
-
-    UpdateMember(#[specta(type = String)]
-                 #[serde_as(as = "DisplayFromStr")]
-                 i64,
-                 MemberUpdateData),
-
-    RetrieveMember(#[specta(type = String)]
-                   #[serde_as(as = "DisplayFromStr")]
-                   i64),
-
-    ItemizeMembers,
-}
-
-#[derive(Deserialize, Serialize, Type)]
-pub enum MemberResponse
-{
-    None,
-    MemberId(#[specta(type = String)] i64),
-    MemberData(MemberData),
-    MemberList(Vec<MemberData>),
+    database()?.members().create(name)?;
+    Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
-pub async fn member_execute(command: MemberRequest) -> Result<MemberResponse, ViewError>
+pub async fn delete_member(id: String) -> Result<(), ViewError>
 {
-    match command
-    {
-        MemberRequest::CreateMember(name) => create_member(&name).await,
-        MemberRequest::DeleteMember(id) => delete_member(id).await,
-        MemberRequest::UpdateMember(id, data) => update_member(id, &data).await,
-        MemberRequest::RetrieveMember(id) => retrieve_member(id).await,
-        MemberRequest::ItemizeMembers => itemize_members().await,
-    }
+    database()?.members().delete(id.parse()?)?;
+    Ok(())
 }
 
-async fn create_member(name: &str) -> Result<MemberResponse, ViewError>
+#[tauri::command]
+#[specta::specta]
+pub async fn update_member(id: String, data: MemberUpdateData) -> Result<(), ViewError>
 {
-    database()?.members().create(name)?;
-    Ok(MemberResponse::None)
+    database()?.members().update(id.parse()?, &data)?;
+    Ok(())
 }
 
-async fn delete_member(id: i64) -> Result<MemberResponse, ViewError>
+#[tauri::command]
+#[specta::specta]
+pub async fn retrieve_member(id: String) -> Result<MemberData, ViewError>
 {
-    database()?.members().delete(id)?;
-    Ok(MemberResponse::None)
+    let member = database()?.members().retrieve(id.parse()?)?;
+    Ok(member)
 }
 
-async fn update_member(id: i64, data: &MemberUpdateData) -> Result<MemberResponse, ViewError>
+#[tauri::command]
+#[specta::specta]
+pub async fn itemize_members() -> Result<Vec<MemberData>, ViewError>
 {
-    database()?.members().update(id, data)?;
-    Ok(MemberResponse::None)
-}
-
-async fn retrieve_member(id: i64) -> Result<MemberResponse, ViewError>
-{
-    Ok(MemberResponse::MemberData(database()?.members().retrieve(id)?))
-}
-
-async fn itemize_members() -> Result<MemberResponse, ViewError>
-{
-    Ok(MemberResponse::MemberList(database()?.members().itemize()?))
+    let members = database()?.members().itemize()?;
+    Ok(members)
 }

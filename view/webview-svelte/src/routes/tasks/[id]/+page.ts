@@ -24,25 +24,15 @@ const dummyTask: TaskData =
     dueDate: "2024-01-03",
     createdAt: "2024-01-01",
     updatedAt: "2024-01-02",
-}
-    ;
-
-function hasKey<K extends PropertyKey>(
-    obj: unknown,
-    key: K
-): obj is { [P in K]?: any } & Record<K, any> {
-    return typeof obj === 'object' && obj !== null && key in obj;
-}
+};
 
 async function load_task(id: string) {
     let value = dummyTask;
-    let tasks = await commands.taskExecute({ RetrieveTask: id });
+    let tasks = await commands.retrieveTask(id);
 
-    if (tasks.status === "ok" && hasKey(tasks.data, "TaskData")) {
-        value = tasks.data.TaskData;
-    }
-
-    if (tasks.status === "error") {
+    if (tasks.status === "ok") {
+        value = tasks.data;
+    } else if (tasks.status === "error") {
         console.error(tasks.error);
     }
 
@@ -60,13 +50,11 @@ async function load_task(id: string) {
 
 async function load_members() {
     let value = dummyMembers;
-    let members = await commands.memberExecute("ItemizeMembers");
+    let members = await commands.itemizeMembers();
 
-    if (members.status === "ok" && hasKey(members.data, 'MemberList')) {
-        value = members.data.MemberList;
-    }
-
-    if (members.status === "error") {
+    if (members.status === "ok") {
+        value = members.data;
+    } else if (members.status === "error") {
         console.error(members.error.description);
     }
 

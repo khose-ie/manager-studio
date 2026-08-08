@@ -11,6 +11,7 @@
 
     import { taskPriority, taskStatus } from "$lib/common/task";
     import { labels } from "$lib/common/labels";
+    import { commands } from "$lib/api";
 
     let {
         // assignees = [
@@ -21,6 +22,7 @@
 
         task = {},
         members = [],
+        changed = $bindable(false),
     } = $props();
 
     let assignees = $derived(() =>
@@ -44,6 +46,11 @@
         url.toString() !== last_url.toString() && (url_changed = true);
         last_url = url.toString();
     });
+
+    function changeStatus(selected: boolean, selectedIndex: number) {
+        if (!selected) return;
+        commands.updateTaskColumn(task.id, { status: selectedIndex.toString() });
+    }
 </script>
 
 <Flyout visible>
@@ -118,6 +125,7 @@
                         selected
                         bind:selectedIndex={task.status}
                         items={taskStatus}
+                        onSelectionChanged={changeStatus}
                     />
                 </div>
             </div>

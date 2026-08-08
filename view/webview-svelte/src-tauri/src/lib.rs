@@ -3,9 +3,6 @@
 mod commands;
 
 use anyhow::{Result, anyhow};
-use commands::member::member_execute;
-use commands::task::task_execute;
-use commands::task_comment::task_comment_execute;
 use ontrack_studio_configuration::Configuration;
 use ontrack_studio_database::{Database, DatabaseVersion};
 use ontrack_studio_database_sqlite::DatabaseSqlite;
@@ -26,15 +23,56 @@ pub fn run()
     #[rustfmt::skip]
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![member_execute, task_execute, task_comment_execute])
+        .invoke_handler(tauri::generate_handler![
+            commands::member::create_member,
+            commands::member::update_member,
+            commands::member::delete_member,
+            commands::member::retrieve_member,
+            commands::member::itemize_members,
+            commands::task::load_column_name,
+            commands::task::load_priorities_text,
+            commands::task::load_status_text,
+            commands::task::create_task,
+            commands::task::delete_task,
+            commands::task::update_task,
+            commands::task::update_task_column,
+            commands::task::itemize_tasks,
+            commands::task::retrieve_task,
+            commands::task::itemize_task_activities,
+            commands::task_comment::create_task_comment,
+            commands::task_comment::delete_task_comment,
+            commands::task_comment::update_task_comment,
+            commands::task_comment::retrieve_task_comments_by_task])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
 
 pub fn create_frontend_api() -> Result<(), anyhow::Error>
 {
-    let builder = Builder::<tauri::Wry>::new().commands(collect_commands![member_execute, task_execute, task_comment_execute,]);
-    builder.export(Typescript::default(), "../src/lib/api.ts")?;
+    #[rustfmt::skip]
+    Builder::<tauri::Wry>::new()
+        .commands(collect_commands![
+            commands::member::create_member,
+            commands::member::update_member,
+            commands::member::delete_member,
+            commands::member::retrieve_member,
+            commands::member::itemize_members,
+            commands::task::load_column_name,
+            commands::task::load_priorities_text,
+            commands::task::load_status_text,
+            commands::task::create_task,
+            commands::task::delete_task,
+            commands::task::update_task,
+            commands::task::update_task_column,
+            commands::task::itemize_tasks,
+            commands::task::retrieve_task,
+            commands::task::itemize_task_activities,
+            commands::task_comment::create_task_comment,
+            commands::task_comment::delete_task_comment,
+            commands::task_comment::update_task_comment,
+            commands::task_comment::retrieve_task_comments_by_task])
+        .export(Typescript::default(), "../src/lib/api.ts")?;
+
     Ok(())
 }
 

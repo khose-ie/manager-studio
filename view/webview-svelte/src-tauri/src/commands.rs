@@ -1,5 +1,6 @@
 use std::error::Error;
 use std::fmt::Display;
+use std::num::ParseIntError;
 
 pub mod member;
 pub mod task;
@@ -10,6 +11,11 @@ pub mod task_comment;
 pub struct ViewError
 {
     description: String,
+}
+
+impl From<ParseIntError> for ViewError
+{
+    fn from(value: ParseIntError) -> Self { Self { description: value.to_string() } }
 }
 
 impl Display for ViewError

@@ -70,6 +70,8 @@
         // allows for dynamic generation of the dropdown menu based on the provided items, enabling
         // developers to easily customize the options available in the dropdown menu.
         items = [],
+
+        onSelectionChanged = undefined,
     } = $props();
 
     /**
@@ -122,6 +124,10 @@
         selected && selectedIndex === index
             ? updateComponent(false, 0)
             : updateComponent(true, index);
+
+        onSelectionChanged !== undefined &&
+            onSelectionChanged !== null &&
+            onSelectionChanged(selected, selectedIndex);
     }
 </script>
 

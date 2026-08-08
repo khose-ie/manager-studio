@@ -13,22 +13,13 @@ const dummyMembers: MemberData[] = [
     }
 ];
 
-function hasKey<K extends PropertyKey>(
-    obj: unknown,
-    key: K
-): obj is { [P in K]?: any } & Record<K, any> {
-    return typeof obj === 'object' && obj !== null && key in obj;
-}
-
 async function loadMembers() {
     let value = dummyMembers;
-    let members = await commands.memberExecute("ItemizeMembers");
+    let members = await commands.itemizeMembers();
 
-    if (members.status === "ok" && hasKey(members.data, 'MemberList')) {
-        value = members.data.MemberList;
-    }
-
-    if (members.status === "error") {
+    if (members.status === "ok") {
+        value = members.data;
+    } else if (members.status === "error") {
         console.error(members.error.description);
     }
 

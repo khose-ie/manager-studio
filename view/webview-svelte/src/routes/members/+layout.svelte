@@ -16,7 +16,7 @@
     function createMember(name) {
         if (name === "") return;
 
-        commands.memberExecute({ CreateMember: name });
+        commands.createMember(name);
         goto(layout_path, { noScroll: true, invalidateAll: true });
     }
 </script>

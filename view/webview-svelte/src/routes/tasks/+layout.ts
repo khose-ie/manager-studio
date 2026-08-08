@@ -1,4 +1,4 @@
-import { commands, type TaskData, type TaskResponse, type MemberData } from "$lib/api";
+import { commands, type TaskData, type MemberData } from "$lib/api";
 
 const dummyMembers: MemberData[] = [
     {
@@ -27,23 +27,13 @@ const dummyTasks: TaskData[] = [
     }
 ];
 
-function hasKey<K extends PropertyKey>(
-    obj: unknown,
-    key: K
-): obj is { [P in K]?: any } & Record<K, any> {
-    return typeof obj === 'object' && obj !== null && key in obj;
-}
-
 async function loadTasks() {
     let value = dummyTasks;
-    let tasks = await commands.taskExecute("ItemizeTasks");
+    let tasks = await commands.itemizeTasks();
 
-    console.log(tasks);
-    if (tasks.status === "ok" && hasKey(tasks.data, 'TaskList')) {
-        value = tasks.data.TaskList;
-    }
-
-    if (tasks.status === "error") {
+    if (tasks.status === "ok") {
+        value = tasks.data;
+    } else if (tasks.status === "error") {
         console.error(tasks.error.description);
     }
 
@@ -52,13 +42,11 @@ async function loadTasks() {
 
 async function loadMembers() {
     let value = dummyMembers;
-    let members = await commands.memberExecute("ItemizeMembers");
-    
-    if (members.status === "ok" && hasKey(members.data, 'MemberList')) {
-        value = members.data.MemberList;
-    }
+    let members = await commands.itemizeMembers();
 
-    if (members.status === "error") {
+    if (members.status === "ok") {
+        value = members.data;
+    } else if (members.status === "error") {
         console.error(members.error.description);
     }
 
